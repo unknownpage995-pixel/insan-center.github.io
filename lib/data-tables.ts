@@ -9,7 +9,6 @@ export const orderBy = {
   notifications: 'created_at',
   center_settings: 'created_at',
   payments: 'created_at',
-  clinical_notes: 'created_at',
   profiles: 'created_at',
   audit_logs: 'created_at',
 } satisfies Record<string, string>;

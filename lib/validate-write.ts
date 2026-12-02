@@ -13,12 +13,10 @@ export function validateWrite(entity: Entity, role: string, userId: string, body
   if (!input.success) return { ok: false, status: 400, error: 'صيغة الطلب أو معرّف السجل غير صالح.' };
   const { id, ...values } = input.data;
   if (entity === 'notifications' && !id) return { ok: false, status: 403, error: 'إنشاء التنبيهات من هذه الواجهة غير مسموح.' };
-  if ((entity === 'payments' || entity === 'clinical_notes') && id) {
+  if (entity === 'payments' && id) {
     return { ok: false, status: 403, error: 'هذا السجل غير قابل للتعديل.' };
   }
-  const schema = role === 'specialist' && entity === 'appointments'
-    ? schemas.appointments.pick({ status: true, attendance: true }).strict()
-    : schemas[entity];
+  const schema = schemas[entity];
   const parsed = schema.safeParse(values);
   if (!parsed.success) return { ok: false, status: 400, error: 'يرجى مراجعة الحقول المطلوبة والقيم المدخلة.' };
   if (entity === 'profiles' && id === userId) {
