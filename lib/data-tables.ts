@@ -4,7 +4,6 @@ export const orderBy = {
   specialists: 'created_at',
   services: 'created_at',
   appointments: 'created_at',
-  appointment_history: 'created_at',
   working_hours: 'day_of_week',
   notifications: 'created_at',
   center_settings: 'created_at',

@@ -45,7 +45,7 @@ test('error mapping depends solely on SQLSTATE, not localized database messages'
 });
 
 test('all six previously reported missing workspace helpers are declared', () => {
-  const source = ts.createSourceFile('workspace.tsx', readFileSync('components/workspace.tsx', 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const source = ts.createSourceFile('workspace.tsx', ['components/use-workspace.tsx','components/ui/primitives.tsx'].map(p=>readFileSync(p,'utf8')).join('\n'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const names = new Set<string>();
   function visit(node: ts.Node) {
     if (ts.isFunctionDeclaration(node) && node.name) names.add(node.name.text);
