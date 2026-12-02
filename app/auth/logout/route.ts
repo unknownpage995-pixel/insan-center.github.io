@@ -1,0 +1,2 @@
+import {db} from '@/lib/supabase';import {NextRequest,NextResponse} from 'next/server';
+export async function POST(req:NextRequest){if(req.headers.get('origin')!==req.nextUrl.origin&&req.headers.get('origin')!==`https://${req.headers.get('x-forwarded-host')}`)return new NextResponse(null,{status:403});const c=await db();await c.auth.signOut();return NextResponse.redirect(new URL('/login',req.url),303)}
