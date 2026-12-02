@@ -8,7 +8,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 (async()=>{
  const libdir=join(tmpdir(),'idrak-browser-libs');await mkdir(libdir,{recursive:true});await writeFile(join(libdir,'al.tar'),brotliDecompressSync(await readFile('node_modules/@sparticuz/chromium/bin/al2023.tar.br')));execFileSync('tar',['-xf',join(libdir,'al.tar'),'-C',libdir]);
- const browser=await chromium.launch({headless:true,env:{...process.env,LD_LIBRARY_PATH:join(libdir,'lib')},executablePath:await chromiumBinary.executablePath(),args:chromiumBinary.args});
+ const browser=await chromium.launch({headless:true,env:{...process.env,LD_LIBRARY_PATH:join(libdir,'lib')},executablePath:await chromiumBinary.executablePath(),args:chromiumBinary.args.filter(arg=>arg!=='--disable-web-security'&&arg!=='--allow-running-insecure-content')});
+ try{
  const errors:string[]=[];const page=await browser.newPage({viewport:{width:1440,height:1100}});
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://localhost:3000');await page.waitForLoadState('networkidle');
@@ -41,8 +42,18 @@ import {join} from 'node:path';
  assert.equal(await page.getByLabel('البريد الإلكتروني').getAttribute('type'),'email');
  assert.equal(await page.getByLabel('كلمة المرور').getAttribute('type'),'password');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ // Run with browser web security enabled: Chromium must send Origin/cookies itself.
+ const protection=await page.evaluate(async()=>{
+  const bootstrap=await fetch('/api/csrf',{cache:'no-store'});
+  const body=await bootstrap.json();
+  const response=await fetch('/api/patients',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':body.token},body:'{}'});
+  return {bootstrap:bootstrap.status,post:response.status,visibleCookie:document.cookie.includes('idrak-csrf')};
+ });
+ assert.equal(protection.bootstrap,200,'Set CSRF_SECRET for production smoke tests');
+ assert.equal(protection.post,503,'Valid CSRF reaches the setup DB guard');
+ assert.equal(protection.visibleCookie,false,'CSRF cookie must be HttpOnly');
  const manifest=await page.request.get('http://localhost:3000/manifest.webmanifest');assert.equal(manifest.status(),200);assert.equal((await manifest.json()).dir,'rtl');
- const api=await page.request.post('http://localhost:3000/api/patients',{data:{full_name:'Blocked'}});assert.equal(api.status(),503);
+ const api=await page.request.post('http://localhost:3000/api/patients',{data:{full_name:'Blocked'}});assert.equal(api.status(),403);
  assert.deepEqual(errors,[]);console.log('PASS: desktop/mobile navigation, RTL, no horizontal overflow, setup safety, login fields, manifest, no JS errors.');
- await browser.close();
+ }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

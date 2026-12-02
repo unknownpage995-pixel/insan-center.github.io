@@ -2,6 +2,7 @@ import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
+import {orderBy} from '../lib/data-tables';
 import {btree_gist} from '@electric-sql/pglite/contrib/btree_gist';
 const db=new PGlite({extensions:{btree_gist}});
 const ids={admin:'00000000-0000-4000-8000-000000000001',reception:'00000000-0000-4000-8000-000000000002',specialist:'00000000-0000-4000-8000-000000000003',other:'00000000-0000-4000-8000-000000000004',patient:'00000000-0000-4000-8000-000000000005',patient2:'00000000-0000-4000-8000-000000000006',spec:'00000000-0000-4000-8000-000000000007',spec2:'00000000-0000-4000-8000-000000000008',appointment:'00000000-0000-4000-8000-000000000009'};
@@ -11,6 +12,7 @@ before(async()=>{
  await db.exec(`create schema auth;create role authenticated;create role anon;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;`);
  await db.exec(readFileSync('supabase/migrations/001_core.sql','utf8'));
  await db.exec(readFileSync('supabase/migrations/002_center_identity.sql','utf8'));
+ await db.exec(readFileSync('supabase/migrations/003_critical_fixes.sql','utf8'));
  await db.exec(`grant usage on schema public to authenticated,anon;grant select,insert,update,delete on all tables in schema public to authenticated,anon;`);
  for(const key of ['admin','reception','specialist','other'] as const){await db.query('insert into auth.users values($1)',[ids[key]]);await db.query('insert into profiles(id,full_name,role) values($1,$2,$3)',[ids[key],'Test '+key,key==='other'?'specialist':key]);}
  await db.query(`insert into patients(id,full_name,guardian_name,phone) values($1,'Test One','Test Guardian','0590000001'),($2,'Test Two','Test Guardian','0590000002')`,[ids.patient,ids.patient2]);
@@ -62,4 +64,21 @@ test('child, adult and family files are supported with constrained types',async(
 test('only admin can edit center identity and contact details',async()=>{
  await as('reception',async()=>assert.equal((await db.query(`update center_settings set tagline='Not allowed' returning id`)).rows.length,0));
  await as('admin',async()=>{await db.query(`update center_settings set name='مركز إدراك',tagline='من الإدراك تبدأ الرحلة',phone='0590000000',address='عنوان المركز'`);const row=(await db.query<{phone:string,tagline:string}>('select phone,tagline from center_settings')).rows[0];assert.equal(row.phone,'0590000000');assert.equal(row.tagline,'من الإدراك تبدأ الرحلة')});
+});
+test('every explicit orderBy column exists after all migrations',async()=>{
+ for(const [table,column] of Object.entries(orderBy)){
+  const rows=await db.query(`select column_name from information_schema.columns where table_schema='public' and table_name=$1 and column_name=$2`,[table,column]);
+  assert.equal(rows.rows.length,1,`${table}.${column}`);
+ }
+});
+test('database exceptions expose stable SQLSTATE codes for scheduling and finance',async()=>{
+ const insert=(start:string)=>db.query(`insert into appointments(patient_id,specialist_id,service_id,starts_at,duration,ends_at,fee) values($1,$2,$3,$4,45,$4::timestamptz+interval '45 minutes',100)`,[ids.patient2,ids.spec,service,start]);
+ await assert.rejects(insert('2026-12-06T08:15:00Z'),{code:'23P01'});
+ await assert.rejects(insert('2026-12-06T20:00:00Z'),{code:'I0001'});
+ await as('reception',async()=>{
+  await assert.rejects(db.query(`insert into payments(patient_id,appointment_id,amount,method) values($1,$2,1,'cash')`,[ids.patient2,ids.appointment]),{code:'I0002'});
+  await assert.rejects(db.query(`insert into payments(patient_id,appointment_id,amount,method) values($1,$2,1,'cash')`,[ids.patient,ids.appointment]),{code:'I0003'});
+  await assert.rejects(db.query(`update appointments set status='cancelled' where id=$1`,[ids.appointment]),{code:'I0004'});
+ });
+ await as('admin',async()=>{await assert.rejects(db.query(`update center_settings set currency='USD'`),{code:'I0009'})});
 });
