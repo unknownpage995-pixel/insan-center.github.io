@@ -31,3 +31,30 @@ test('RLS reception cannot insert payment for another creator appointment',async
 test('clinical records reject even privileged writes at trigger level',async()=>{await assert.rejects(db.query(`insert into clinical_notes(appointment_id,specialist_id,content) values($1,$2,'Synthetic')`,[own,specialist]),{code:'42501'})});
 test('removed specialist role cannot be assigned again',async()=>{await assert.rejects(db.query("update profiles set role='specialist' where id=$1",[former]),{code:'23514'})});
 test('appointment creator is immutable',async()=>as(reception,async()=>{await db.query('update appointments set created_by=$1 where id=$2',[admin,own]);assert.equal((await db.query<{created_by:string}>('select created_by from appointments where id=$1',[own])).rows[0].created_by,reception)}));
+
+test('DB cannot disable last active admin',async()=>as(admin,async()=>{await assert.rejects(db.query('update profiles set active=false where id=$1',[admin]),{code:'I0011'})}));
+test('DB cannot demote last active admin',async()=>as(admin,async()=>{await assert.rejects(db.query("update profiles set role='reception' where id=$1",[admin]),{code:'I0011'})}));
+test('DB cannot delete last active admin',async()=>{await assert.rejects(db.query('delete from profiles where id=$1',[admin]),{code:'I0011'})});
+test('DB permits disabling an admin when another active admin exists',async()=>{
+ const second='10000000-0000-4000-8000-000000000004';await db.exec(`insert into auth.users values('${second}');insert into profiles(id,full_name,role) values('${second}','Second admin','admin')`);
+ await as(admin,async()=>{await db.query('update profiles set active=false where id=$1',[second]);assert.equal((await db.query<{active:boolean}>('select active from profiles where id=$1',[second])).rows[0].active,false)});
+});
+test('DB rejects backdated payments without trusting API validation',async()=>as(admin,async()=>{await assert.rejects(db.query("insert into payments(patient_id,appointment_id,amount,method,created_at) values($1,$2,1,'cash','2020-01-01')",[patient,own]),{code:'I0012'})}));
+test('payment RPC repeats one key without duplicating payment',async()=>as(reception,async()=>{
+ const key='20000000-0000-4000-8000-000000000001';
+ const args=[patient,own,1,'cash',key];
+ const first=await db.query<{id:string}>('select record_payment($1,$2,$3,$4,$5) as id',args);
+ const second=await db.query<{id:string}>('select record_payment($1,$2,$3,$4,$5) as id',args);
+ assert.equal(first.rows[0].id,second.rows[0].id);
+ assert.equal((await db.query('select id from payments where idempotency_key=$1',[key])).rows.length,1);
+}));
+test('payment RPC rejects same key with changed amount',async()=>as(reception,async()=>{await assert.rejects(db.query('select record_payment($1,$2,2,$3,$4)',[patient,own,'cash','20000000-0000-4000-8000-000000000001']),{code:'I0013'})}));
+test('payment RPC rejects missing key',async()=>as(reception,async()=>{await assert.rejects(db.query("select record_payment($1,$2,1,'cash',null)",[patient,own]),{code:'42501'})}));
+test('rate counter scopes cannot be selected by caller',async()=>as(reception,async()=>{await assert.rejects(db.query("select consume_request_limit('api:'||$1,999)",[admin]),{code:'42501'})}));
+test('API rate counter permits exactly 60 requests even if caller asks for more',async()=>as(reception,async()=>{
+ for(let i=1;i<=61;i++){const r=await db.query<{ok:boolean}>("select consume_request_limit('api:'||$1,999) as ok",[reception]);assert.equal(r.rows[0].ok,i<=60)}
+}));
+test('login rate counter permits exactly five requests',async()=>{
+ for(let i=1;i<=6;i++){const r=await db.query<{ok:boolean}>("select consume_request_limit($1,999) as ok",['login:'+'a'.repeat(64)]);assert.equal(r.rows[0].ok,i<=5)}
+});
+test('rate counters are not directly readable by reception',async()=>as(reception,async()=>{assert.equal((await db.query('select * from request_limits')).rows.length,0)}));

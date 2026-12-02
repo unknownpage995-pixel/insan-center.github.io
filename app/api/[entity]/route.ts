@@ -35,6 +35,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ent
     }
     const parsed = validateWrite(entity as Entity, profile.role, user.id, body);
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    if(entity==='payments'){
+      const p=parsed.data;
+      const {data:id,error}=await client.rpc('record_payment',{p_patient:p.patient_id,p_appointment:p.appointment_id,p_amount:p.amount,p_method:p.method,p_key:p.idempotency_key});
+      if(error){const failure=databaseWriteError(error);return NextResponse.json({error:failure.error,code:failure.code},{status:failure.status});}
+      return NextResponse.json({data:{id}});
+    }
     const query = parsed.id
       ? client.from(entity).update(parsed.data).eq('id', parsed.id)
       : client.from(entity).insert(parsed.data);
