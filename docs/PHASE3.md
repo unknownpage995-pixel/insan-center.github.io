@@ -25,3 +25,20 @@ same user (61st 429). Submit identical payment/key twice, then conflicting amoun
 demote or delete the last admin (I0011). Test simultaneous admin changes and
 payment retries against real Postgres connections before release; local PGlite
 checks execute the SQL but do not prove hosted multi-connection behavior.
+
+## Exact commit file list
+
+- `.github/workflows/ci.yml`
+- `app/api/[entity]/route.ts`
+- `app/layout.tsx`
+- `components/workspace.tsx`
+- `docs/PHASE3.md`
+- `lib/database-errors.ts`
+- `lib/domain.ts`
+- `lib/rate-limit.ts`
+- `lib/security-headers.ts`
+- `next.config.ts`
+- `proxy.ts`
+- `supabase/migrations/005_security.sql`
+- `tests/access-security.test.ts`
+- `tests/current-database.test.ts`

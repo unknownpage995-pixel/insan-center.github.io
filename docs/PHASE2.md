@@ -17,3 +17,17 @@ Check reception `/settings` redirects to `/`, `/reports` returns 403, and
 per account and verify reception sees only its appointment payments. Verify
 clinical notes cannot be written, and former specialist profiles are retained.
 Actual cloud account/browser verification remains required before release.
+
+## Exact commit file list
+
+- `app/page.tsx`
+- `app/reports/page.tsx`
+- `app/settings/page.tsx`
+- `components/workspace.tsx`
+- `docs/PHASE2.md`
+- `lib/data-tables.ts`
+- `lib/domain.ts`
+- `lib/validate-write.ts`
+- `proxy.ts`
+- `supabase/migrations/004_remove_specialist_role.sql`
+- `tests/current-database.test.ts`

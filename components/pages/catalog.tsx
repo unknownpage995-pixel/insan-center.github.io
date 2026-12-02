@@ -1,57 +1,18 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import {
-  Activity,
-  ArrowLeft,
-  ArrowUpLeft,
-  Bell,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Check,
-  CheckCheck,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  CreditCard,
-  Download,
-  FileText,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Plus,
-  Search,
-  Settings,
-  ShieldCheck,
-  SlidersHorizontal,
-  Stethoscope,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
-import UserGuide from "@/components/user-guide";
-import { prepareLogo } from "@/lib/logo";
-import { buildAppointmentIndexes } from "@/lib/appointment-index";
-import { usePathname, useSearchParams } from "next/navigation";
-import { balance } from "@/lib/domain";
-import { csrfFetch } from "@/lib/client-request";
-import LogoutForm from "@/components/logout-form";
-import {
-  nav,
-  statusLabels,
-  fields,
-  days,
-  localDate,
-  time,
-  dateLabel,
-  type Row,
-  type Props,
-} from "@/components/workspace-shared";
-import { Stat, Empty, Toolbar } from "@/components/ui/primitives";
+import { Empty,Toolbar } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
+import {
+days
+} from "@/components/workspace-shared";
+import {
+Clock,
+Heart,
+Plus,
+Stethoscope
+} from "lucide-react";
 export default function CatalogPage() {
   const {
+    setup,
     profile,
     page,
     search,
@@ -131,6 +92,10 @@ export default function CatalogPage() {
                     )}
                     {canManage && (
                       <button
+                        disabled={setup}
+                        title={
+                          setup ? "اربط Supabase لتفعيل الإضافة" : undefined
+                        }
                         className="secondary full"
                         onClick={() => open(page, s)}
                       >
@@ -160,6 +125,8 @@ export default function CatalogPage() {
                   <p>يجب إضافة الدوام قبل حجز أول موعد للأخصائي.</p>
                 </div>
                 <button
+                  disabled={setup}
+                  title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
                   className="primary"
                   onClick={() => open("working_hours")}
                 >
@@ -189,6 +156,10 @@ export default function CatalogPage() {
                         <td>{w.end_time}</td>
                         <td>
                           <button
+                            disabled={setup}
+                            title={
+                              setup ? "اربط Supabase لتفعيل الإضافة" : undefined
+                            }
                             className="link"
                             onClick={() => open("working_hours", w)}
                           >

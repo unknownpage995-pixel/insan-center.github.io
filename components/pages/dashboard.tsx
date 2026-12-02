@@ -1,57 +1,32 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import {
-  Activity,
-  ArrowLeft,
-  ArrowUpLeft,
-  Bell,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Check,
-  CheckCheck,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  CreditCard,
-  Download,
-  FileText,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Plus,
-  Search,
-  Settings,
-  ShieldCheck,
-  SlidersHorizontal,
-  Stethoscope,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
-import UserGuide from "@/components/user-guide";
-import { prepareLogo } from "@/lib/logo";
-import { buildAppointmentIndexes } from "@/lib/appointment-index";
-import { usePathname, useSearchParams } from "next/navigation";
-import { balance } from "@/lib/domain";
-import { csrfFetch } from "@/lib/client-request";
-import LogoutForm from "@/components/logout-form";
-import {
-  nav,
-  statusLabels,
-  fields,
-  days,
-  localDate,
-  time,
-  dateLabel,
-  type Row,
-  type Props,
-} from "@/components/workspace-shared";
-import { Stat, Empty, Toolbar } from "@/components/ui/primitives";
+import { Stat } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
+import {
+dateLabel,
+days,
+localDate,
+time
+} from "@/components/workspace-shared";
+import {
+Activity,
+ArrowLeft,
+ArrowUpLeft,
+CalendarDays,
+ChartNoAxesCombined,
+Check,
+CheckCheck,
+ChevronLeft,
+Clock,
+CreditCard,
+ShieldCheck,
+SlidersHorizontal,
+Stethoscope,
+Users,
+Wallet
+} from "lucide-react";
 export default function DashboardPage() {
   const {
+    setup,
     month,
     router,
     pathname,
@@ -327,6 +302,8 @@ export default function DashboardPage() {
                   .filter(([id]) => admin || id !== "reports")
                   .map(([id, title, desc, Icon, color]: any) => (
                     <button
+                      disabled={setup}
+                      title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
                       key={id}
                       onClick={() =>
                         id === "reports" ? navigate(id) : open(id)

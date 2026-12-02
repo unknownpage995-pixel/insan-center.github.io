@@ -1,55 +1,18 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import {
-  Activity,
-  ArrowLeft,
-  ArrowUpLeft,
-  Bell,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Check,
-  CheckCheck,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  CreditCard,
-  Download,
-  FileText,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Plus,
-  Search,
-  Settings,
-  ShieldCheck,
-  SlidersHorizontal,
-  Stethoscope,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
-import UserGuide from "@/components/user-guide";
-import { prepareLogo } from "@/lib/logo";
-import { buildAppointmentIndexes } from "@/lib/appointment-index";
-import { usePathname, useSearchParams } from "next/navigation";
-import { balance } from "@/lib/domain";
-import { csrfFetch } from "@/lib/client-request";
-import LogoutForm from "@/components/logout-form";
-import {
-  nav,
-  statusLabels,
-  fields,
-  days,
-  localDate,
-  time,
-  dateLabel,
-  type Row,
-  type Props,
-} from "@/components/workspace-shared";
-import { Stat, Empty, Toolbar } from "@/components/ui/primitives";
+import { Stat } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
+import {
+dateLabel,
+localDate
+} from "@/components/workspace-shared";
+import {
+CalendarDays,
+Check,
+Clock,
+Download,
+FileText,
+Wallet
+} from "lucide-react";
 export default function ReportsPage() {
   const {
     profile,
@@ -63,6 +26,7 @@ export default function ReportsPage() {
     money,
     patients,
     payments,
+    finance,
     indexes,
     activeAppts,
     due,
@@ -129,13 +93,7 @@ export default function ReportsPage() {
             />
             <Stat
               title="إيرادات الشهر"
-              value={money(
-                payments
-                  .filter((p) =>
-                    localDate(p.created_at).startsWith(reportMonth),
-                  )
-                  .reduce((s, p) => s + Number(p.amount), 0),
-              )}
+              value={money(finance.month_total||0)}
               icon={Wallet}
               color="yellow"
               detail="الدفعات المستلمة خلال الشهر"

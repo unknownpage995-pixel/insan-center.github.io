@@ -1,68 +1,43 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import {
-  Activity,
-  ArrowLeft,
-  ArrowUpLeft,
-  Bell,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Check,
-  CheckCheck,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  CreditCard,
-  Download,
-  FileText,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Plus,
-  Search,
-  Settings,
-  ShieldCheck,
-  SlidersHorizontal,
-  Stethoscope,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
-import UserGuide from "@/components/user-guide";
-import { prepareLogo } from "@/lib/logo";
-import { buildAppointmentIndexes } from "@/lib/appointment-index";
-import { usePathname, useSearchParams } from "next/navigation";
-import { balance } from "@/lib/domain";
-import { csrfFetch } from "@/lib/client-request";
 import LogoutForm from "@/components/logout-form";
 import {
-  nav,
-  statusLabels,
-  fields,
-  days,
-  localDate,
-  time,
-  dateLabel,
-  type Row,
-  type Props,
+dateLabel,
+nav,
+statusLabels,
+time,
+type Props
 } from "@/components/workspace-shared";
-import { Stat, Empty, Toolbar } from "@/components/ui/primitives";
+import {
+ArrowLeft,
+Bell,
+CalendarDays,
+Check,
+ChevronLeft,
+Download,
+Heart,
+LogOut,
+Menu,
+Plus,
+ShieldCheck,
+X
+} from "lucide-react";
+import DashboardPage from "./pages/dashboard";
 import dynamic from "next/dynamic";
+import ReceiptDialog from "./modals/receipt";
 import { useWorkspace } from "./use-workspace";
 import { WorkspaceContext } from "./workspace-context";
-const DashboardPage = dynamic(() => import("@/components/pages/dashboard"));
-const PatientsPage = dynamic(() => import("@/components/pages/patients"));
+function SectionLoading(){return <p role="status" aria-live="polite">جارٍ تحميل القسم…</p>;}
+
+const PatientsPage = dynamic(() => import("@/components/pages/patients"),{loading:SectionLoading});
 const AppointmentsPage = dynamic(
   () => import("@/components/pages/appointments"),
 );
-const CatalogPage = dynamic(() => import("@/components/pages/catalog"));
-const PaymentsPage = dynamic(() => import("@/components/pages/payments"));
-const ReportsPage = dynamic(() => import("@/components/pages/reports"));
-const HelpPage = dynamic(() => import("@/components/pages/help"));
-const SettingsPage = dynamic(() => import("@/components/pages/settings"));
-const EditorPage = dynamic(() => import("@/components/modals/editor"));
+const CatalogPage = dynamic(() => import("@/components/pages/catalog"),{loading:SectionLoading});
+const PaymentsPage = dynamic(() => import("@/components/pages/payments"),{loading:SectionLoading});
+const ReportsPage = dynamic(() => import("@/components/pages/reports"),{loading:SectionLoading});
+const HelpPage = dynamic(() => import("@/components/pages/help"),{loading:SectionLoading});
+const SettingsPage = dynamic(() => import("@/components/pages/settings"),{loading:SectionLoading});
+const EditorPage = dynamic(() => import("@/components/modals/editor"),{loading:SectionLoading});
 export default function Workspace(props: Props) {
   const value = useWorkspace(props);
   const {
@@ -102,7 +77,7 @@ export default function Workspace(props: Props) {
   } = value;
   return (
     <WorkspaceContext.Provider value={value}>
-      <div className="app-shell">
+      <div className="app-shell" aria-busy={value.refreshing}>
         <aside className={"sidebar " + (mobile ? "open" : "")}>
           <a className="brand" href="/">
             <img
@@ -255,9 +230,7 @@ export default function Workspace(props: Props) {
           )}
           <main className="content">
             <p className="form-note">
-              المواعيد والأرصدة المعروضة لشهر {month} فقط. الدفعات: الصفحة{" "}
-              {paymentPage} (حتى 50 دفعة). التقارير والتصدير تخص البيانات
-              المحمّلة، وليست إجمالي المركز.
+              المواعيد والأرصدة لشهر {month}، مع هامش أسبوع للجدولة. جدول الدفعات: الصفحة {paymentPage} (حتى 50 دفعة). الإجماليات من قاعدة البيانات، وتصدير الدفعات يشمل كامل الشهر المختار.
             </p>
             {setup && (
               <div className="setup-banner">
@@ -316,6 +289,8 @@ export default function Workspace(props: Props) {
                     "payments",
                   ].includes(page) && (
                     <button
+                      disabled={setup}
+                      title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
                       className="primary"
                       onClick={() =>
                         open(
@@ -336,7 +311,12 @@ export default function Workspace(props: Props) {
                     </button>
                   )}
                 {canManage && ["services", "specialists"].includes(page) && (
-                  <button className="primary" onClick={() => open(page)}>
+                  <button
+                    disabled={setup}
+                    title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
+                    className="primary"
+                    onClick={() => open(page)}
+                  >
                     <Plus size={18} />
                     إضافة {page === "services" ? "خدمة" : "أخصائي"}
                   </button>
@@ -366,7 +346,12 @@ export default function Workspace(props: Props) {
           </main>
         </div>
         {toast && (
-          <div role="status" className="toast">
+          <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="toast"
+          >
             <Check size={18} />
             {toast}
             <button className="icon-button" onClick={() => setToast("")}>
@@ -374,7 +359,15 @@ export default function Workspace(props: Props) {
             </button>
           </div>
         )}
-        <EditorPage />
+        {value.modal&&<EditorPage />}
+        {value.receipt && (
+          <ReceiptDialog
+            receipt={value.receipt as any}
+            center={centerName}
+            currency={value.currency}
+            onClose={() => value.setReceipt(null)}
+          />
+        )}
       </div>
     </WorkspaceContext.Provider>
   );

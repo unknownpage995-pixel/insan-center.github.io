@@ -1,5 +1,7 @@
 "use client";
-import { Plus, Search } from "lucide-react";
+import { Plus,Search } from "lucide-react";
+import { useContext } from "react";
+import { WorkspaceContext } from "../workspace-context";
 export function Stat({
   title,
   value,
@@ -47,6 +49,7 @@ export function Empty({
   action?: () => void;
   label?: string;
 }) {
+  const setup = useContext(WorkspaceContext)?.setup;
   return (
     <div className="empty">
       <div className="empty-art">
@@ -57,7 +60,12 @@ export function Empty({
       <h3>{title}</h3>
       <p>{text}</p>
       {action && (
-        <button className="secondary" onClick={action}>
+        <button
+          className="secondary"
+          disabled={setup}
+          title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
+          onClick={action}
+        >
           <Plus size={15} />
           {label}
         </button>

@@ -1,54 +1,25 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { Empty } from "@/components/ui/primitives";
 import {
-  Activity,
-  ArrowLeft,
-  ArrowUpLeft,
-  Bell,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Check,
-  CheckCheck,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  CreditCard,
-  Download,
-  FileText,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Plus,
-  Search,
-  Settings,
-  ShieldCheck,
-  SlidersHorizontal,
-  Stethoscope,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
-import UserGuide from "@/components/user-guide";
-import { prepareLogo } from "@/lib/logo";
-import { buildAppointmentIndexes } from "@/lib/appointment-index";
-import { usePathname, useSearchParams } from "next/navigation";
-import { balance } from "@/lib/domain";
-import { csrfFetch } from "@/lib/client-request";
-import LogoutForm from "@/components/logout-form";
-import {
-  nav,
-  statusLabels,
-  fields,
-  days,
-  localDate,
-  time,
-  dateLabel,
-  type Row,
-  type Props,
+dateLabel,
+fields,
+localDate,
+nav,
+statusLabels,
+time,
+type Props,
+type Row
 } from "@/components/workspace-shared";
-import { Stat, Empty, Toolbar } from "@/components/ui/primitives";
+import { buildAppointmentIndexes } from "@/lib/appointment-index";
+import { csrfFetch } from "@/lib/client-request";
+import { balance } from "@/lib/domain";
+import {
+CalendarDays,
+ChevronLeft,
+Wallet
+} from "lucide-react";
+import { usePathname,useRouter,useSearchParams } from "next/navigation";
+import { useEffect,useMemo,useState,useTransition } from "react";
 export function useWorkspace({
   initial,
   profile,
@@ -60,16 +31,20 @@ export function useWorkspace({
   paymentCount = 0,
 }: Props) {
   const router = useRouter();
+  const [refreshing, startTransition] = useTransition();
+  const [receipt, setReceipt] = useState<Row | null>(null);
   const pathname = usePathname();
   const params = useSearchParams();
   function loadMonth(value: string) {
     const p = new URLSearchParams(params);
     p.set("month", value);
+    if(pathname==='/')p.set("view",page);
     router.push(pathname + "?" + p.toString());
   }
   function changePaymentPage(value: number) {
     const p = new URLSearchParams(params);
     p.set("paymentsPage", String(value));
+    if(pathname==='/')p.set("view","payments");
     router.push(pathname + "?" + p.toString());
   }
   const [page, setPage] = useState(initialPage);
@@ -120,16 +95,15 @@ export function useWorkspace({
   );
   const daily = indexes.byDate.get(today) || [];
   const activeAppts = appointments.filter(
-    (a) => !["cancelled", "rescheduled"].includes(a.status),
+    (a) => !["cancelled", "rescheduled"].includes(a.status)&&localDate(a.starts_at).startsWith(month),
   );
   const due = (a: Row) =>
     !admin && a.created_by !== profile?.id
       ? 0
       : balance(a.fee, [a.paid_total || 0]);
   const totalDue = activeAppts.reduce((s, a) => s + due(a), 0);
-  const dailyRevenue = payments
-    .filter((p) => localDate(p.created_at) === today)
-    .reduce((s, p) => s + Number(p.amount), 0);
+  const finance=data('_finance')[0]||{};
+  const dailyRevenue = Number(finance.day_total||0);
   const monthAppts = appointments.filter((a) =>
     localDate(a.starts_at).startsWith(reportMonth),
   );
@@ -193,12 +167,13 @@ export function useWorkspace({
     });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || "تعذّر تنفيذ العملية");
-    router.refresh();
+    startTransition(() => router.refresh());
     setToast("تم حفظ التغييرات بنجاح");
   }
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!modal) return;
+    if (busy || refreshing) return;
     setBusy(true);
     setError("");
     try {
@@ -411,7 +386,22 @@ export function useWorkspace({
                 </td>
                 <td>{statusLabels[p.method]}</td>
                 <td>{dateLabel(p.created_at)}</td>
-                <td>#{p.id.slice(0, 8)}</td>
+                <td>
+                  #{p.id.slice(0, 8)}{" "}
+                  <button
+                    className="link"
+                    onClick={() =>
+                      setReceipt({
+                        ...p,
+                        patient:
+                          find("patients", p.patient_id)?.full_name || "ملف",
+                        method: statusLabels[p.method],
+                      })
+                    }
+                  >
+                    طباعة إيصال
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -427,6 +417,9 @@ export function useWorkspace({
   }
   async function exportExcel() {
     try {
+      const response=await fetch('/api/report-payments?month='+reportMonth,{cache:'no-store',credentials:'same-origin'});
+      const report=await response.json();if(!response.ok)throw new Error('Report unavailable');
+      const reportPayments:Row[]=report.data;
       const ExcelJS = await import("exceljs");
       const book = new ExcelJS.Workbook();
       const sheet = book.addWorksheet("المواعيد", {
@@ -458,8 +451,7 @@ export function useWorkspace({
         views: [{ rightToLeft: true }],
       });
       finance.addRow(["صاحب الملف", "التاريخ", "المبلغ", "الطريقة"]);
-      payments
-        .filter((p) => localDate(p.created_at).startsWith(reportMonth))
+      reportPayments
         .forEach((p) =>
           finance.addRow([
             find("patients", p.patient_id)?.full_name,
@@ -533,6 +525,10 @@ export function useWorkspace({
     }
   }
   return {
+    finance,
+    refreshing,
+    receipt,
+    setReceipt,
     initial,
     profile,
     setup,

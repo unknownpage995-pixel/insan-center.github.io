@@ -1,57 +1,13 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import {
-  Activity,
-  ArrowLeft,
-  ArrowUpLeft,
-  Bell,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Check,
-  CheckCheck,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  CreditCard,
-  Download,
-  FileText,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Plus,
-  Search,
-  Settings,
-  ShieldCheck,
-  SlidersHorizontal,
-  Stethoscope,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
-import UserGuide from "@/components/user-guide";
-import { prepareLogo } from "@/lib/logo";
-import { buildAppointmentIndexes } from "@/lib/appointment-index";
-import { usePathname, useSearchParams } from "next/navigation";
-import { balance } from "@/lib/domain";
-import { csrfFetch } from "@/lib/client-request";
-import LogoutForm from "@/components/logout-form";
-import {
-  nav,
-  statusLabels,
-  fields,
-  days,
-  localDate,
-  time,
-  dateLabel,
-  type Row,
-  type Props,
-} from "@/components/workspace-shared";
-import { Stat, Empty, Toolbar } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
+import {
+statusLabels
+} from "@/components/workspace-shared";
+import {
+ShieldCheck
+} from "lucide-react";
 export default function SettingsPage() {
-  const { profile, page, data, role, admin, currency, center, open } =
+  const { setup, profile, page, data, role, admin, currency, center, open } =
     useWorkspaceContext();
   return (
     <>
@@ -72,6 +28,8 @@ export default function SettingsPage() {
               المنطقة الزمنية: فلسطين · Asia/Gaza | العملة: {currency}
             </p>
             <button
+              disabled={setup}
+              title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
               className="primary"
               onClick={() =>
                 open("center_settings", data("center_settings")[0])
@@ -109,6 +67,10 @@ export default function SettingsPage() {
                       <td>{p.active ? "نشط" : "معطل"}</td>
                       <td>
                         <button
+                          disabled={setup}
+                          title={
+                            setup ? "اربط Supabase لتفعيل الإضافة" : undefined
+                          }
                           className="link"
                           onClick={() => open("profiles", p)}
                         >

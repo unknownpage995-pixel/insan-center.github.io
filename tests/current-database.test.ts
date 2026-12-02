@@ -58,3 +58,5 @@ test('login rate counter permits exactly five requests',async()=>{
  for(let i=1;i<=6;i++){const r=await db.query<{ok:boolean}>("select consume_request_limit($1,999) as ok",['login:'+'a'.repeat(64)]);assert.equal(r.rows[0].ok,i<=5)}
 });
 test('rate counters are not directly readable by reception',async()=>as(reception,async()=>{assert.equal((await db.query('select * from request_limits')).rows.length,0)}));
+test('financial summary includes every RLS-visible payment, independent of pagination',async()=>as(admin,async()=>{const summary=(await db.query<{data:{all_total:number}}> ("select payment_summary('2026-12') as data")).rows[0].data;const total=(await db.query<{total:string}>('select sum(amount) as total from payments')).rows[0].total;assert.equal(Number(summary.all_total),Number(total))}));
+test('financial summary cannot leak another creator payments to reception',async()=>as(reception,async()=>{const summary=(await db.query<{data:{all_total:number}}>("select payment_summary('2026-12') as data")).rows[0].data;assert.equal(Number(summary.all_total),11)}));

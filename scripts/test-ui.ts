@@ -18,10 +18,10 @@ import {join} from 'node:path';
  await mkdir('.cache/screenshots',{recursive:true});await page.screenshot({path:'.cache/screenshots/desktop.png',fullPage:true});
  assert.ok(await page.getByAltText('شعار مركز إدراك').isVisible());
  assert.equal(await page.getByAltText('شعار مركز إدراك').getAttribute('src'),'/brand/idrak-symbol.webp');
- await page.getByRole('button',{name:'حجز موعد جديد',exact:true}).click();await page.getByRole('status').waitFor();assert.ok((await page.getByRole('status').innerText()).includes('Supabase'));
+ assert.equal(await page.getByRole('button',{name:'حجز موعد جديد',exact:true}).isDisabled(),true);assert.match(await page.getByRole('button',{name:'حجز موعد جديد',exact:true}).getAttribute('title')||'',/Supabase/);
  for(const label of ['المواعيد','الأطفال والأهالي','الأخصائيون','الخدمات والبرامج','الإدارة المالية','التقارير والإحصائيات','إعدادات المركز','كيف أستخدم النظام؟','نظرة عامة']){
   await page.locator('nav').getByRole('button',{name:label,exact:true}).click();
-  assert.ok(await page.locator('h1').isVisible());
+  await page.locator('h1').waitFor();assert.ok(await page.locator('h1').isVisible());
   assert.equal(/مرضى|مريض/.test(await page.locator('main').innerText()),false,'Child and family terminology');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`Desktop overflow: ${label}`);
  }

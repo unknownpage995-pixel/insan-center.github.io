@@ -11,7 +11,7 @@ import {
   pageRange,
 } from "@/lib/pagination";
 export const dynamic = "force-dynamic";
-type Query = { month?: string; paymentsPage?: string; auditPage?: string };
+type Query = { month?: string; paymentsPage?: string; view?: string; auditPage?: string };
 export default async function Page({
   section = "dashboard",
   searchParams = Promise.resolve({}),
@@ -20,6 +20,7 @@ export default async function Page({
   searchParams?: Promise<Query>;
 }) {
   const query = await searchParams;
+  if(section==='dashboard'&&query.view&&['dashboard','appointments','patients','payments','specialists','services','help'].includes(query.view))section=query.view;
   const month = parseMonth(query.month);
   const paymentPage = parsePage(query.paymentsPage);
   const auditPage = parsePage(query.auditPage);
@@ -93,8 +94,8 @@ export default async function Page({
     const { data, error } = await c
       .from("appointments")
       .select("*")
-      .gte("starts_at", bounds.start)
-      .lt("starts_at", bounds.end)
+      .gte("starts_at", new Date(new Date(bounds.start).getTime()-6*86400000).toISOString())
+      .lt("starts_at", new Date(new Date(bounds.end).getTime()+6*86400000).toISOString())
       .order("starts_at")
       .order("id")
       .range(offset, offset + 499);
@@ -128,6 +129,8 @@ export default async function Page({
   const initial: Record<string, any[]> = Object.fromEntries(
     results.map(([t, d]) => [t, d]),
   );
+  const {data:finance,error:financeError}=await c.rpc('payment_summary',{p_month:month});
+  initial._finance=[finance||{}];
   initial.appointments = appointments;
   initial.payments = payments || [];
   if (query.auditPage && profile.role === "admin") {
@@ -152,6 +155,7 @@ export default async function Page({
         paymentCount={paymentCount || 0}
         loadError={
           appointmentError ||
+          !!financeError ||
           !!paidError ||
           !!paymentError ||
           results.some((r) => r[2])

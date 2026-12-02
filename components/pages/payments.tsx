@@ -1,57 +1,17 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import {
-  Activity,
-  ArrowLeft,
-  ArrowUpLeft,
-  Bell,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Check,
-  CheckCheck,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  CreditCard,
-  Download,
-  FileText,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Plus,
-  Search,
-  Settings,
-  ShieldCheck,
-  SlidersHorizontal,
-  Stethoscope,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
-import UserGuide from "@/components/user-guide";
-import { prepareLogo } from "@/lib/logo";
-import { buildAppointmentIndexes } from "@/lib/appointment-index";
-import { usePathname, useSearchParams } from "next/navigation";
-import { balance } from "@/lib/domain";
-import { csrfFetch } from "@/lib/client-request";
-import LogoutForm from "@/components/logout-form";
-import {
-  nav,
-  statusLabels,
-  fields,
-  days,
-  localDate,
-  time,
-  dateLabel,
-  type Row,
-  type Props,
-} from "@/components/workspace-shared";
-import { Stat, Empty, Toolbar } from "@/components/ui/primitives";
+import { Stat } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
+import {
+dateLabel
+} from "@/components/workspace-shared";
+import {
+Clock,
+CreditCard,
+Wallet
+} from "lucide-react";
 export default function PaymentsPage() {
   const {
+    setup,
     paymentPage,
     paymentCount,
     changePaymentPage,
@@ -60,6 +20,7 @@ export default function PaymentsPage() {
     canManage,
     money,
     payments,
+    finance,
     activeAppts,
     due,
     totalDue,
@@ -82,10 +43,10 @@ export default function PaymentsPage() {
             />
             <Stat
               title="إجمالي التحصيل"
-              value={money(payments.reduce((s, p) => s + Number(p.amount), 0))}
+              value={money(finance.all_total||0)}
               icon={CreditCard}
               color="blue"
-              detail="دفعات الصفحة الحالية"
+              detail="جميع الدفعات المسموحة للحساب"
             />
             <Stat
               title="أرصدة مستحقة"
@@ -123,6 +84,10 @@ export default function PaymentsPage() {
                         </td>
                         <td>
                           <button
+                            disabled={setup}
+                            title={
+                              setup ? "اربط Supabase لتفعيل الإضافة" : undefined
+                            }
                             className="link"
                             onClick={() => {
                               open("payments");
