@@ -1,5 +1,6 @@
 "use client";
-import { useEffect,useRef,type ReactNode } from "react";
+import { useEffect,useRef,useState,type ReactNode } from "react";
+import {createPortal} from "react-dom";
 export default function FocusDialog({
   children,
   onClose,
@@ -11,6 +12,8 @@ export default function FocusDialog({
   busy?: boolean;
   labelledBy?: string;
 }) {
+  const [ready,setReady]=useState(false);
+  useEffect(()=>setReady(true),[]);
   const ref = useRef<HTMLElement>(null);
   const close = useRef(onClose);
   const working = useRef(busy);
@@ -78,8 +81,9 @@ export default function FocusDialog({
       if (sidebar) sidebar.inert = before[1] || false;
       if (previous?.isConnected) previous.focus();
     };
-  }, []);
-  return (
+  }, [ready]);
+  if(!ready)return null;
+  return createPortal(
     <div
       className="modal-backdrop"
       onClick={(e) => {
@@ -97,6 +101,6 @@ export default function FocusDialog({
       >
         {children}
       </section>
-    </div>
+    </div>,document.body
   );
 }

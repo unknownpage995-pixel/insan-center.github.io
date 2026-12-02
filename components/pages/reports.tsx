@@ -1,17 +1,14 @@
 "use client";
 import { Stat } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
+import { dateLabel, localDate } from "@/components/workspace-shared";
 import {
-dateLabel,
-localDate
-} from "@/components/workspace-shared";
-import {
-CalendarDays,
-Check,
-Clock,
-Download,
-FileText,
-Wallet
+  CalendarDays,
+  Check,
+  Clock,
+  Download,
+  FileText,
+  Wallet,
 } from "lucide-react";
 export default function ReportsPage() {
   const {
@@ -69,6 +66,29 @@ export default function ReportsPage() {
               </div>
             </div>
           </section>
+          <div className="stats-grid three">
+            <Stat
+              title="إيرادات الشهر"
+              value={money(data("_report")[0]?.revenue || 0)}
+              icon={Wallet}
+              color="blue"
+              detail="دفعات الشهر بتوقيت فلسطين"
+            />
+            <Stat
+              title="مصروفات الشهر"
+              value={money(data("_report")[0]?.expenses || 0)}
+              icon={Wallet}
+              color="pink"
+              detail="حسب تاريخ المصروف"
+            />
+            <Stat
+              title="صافي الإيرادات"
+              value={money(data("_report")[0]?.net || 0)}
+              icon={Wallet}
+              color="green"
+              detail="الإيرادات − المصروفات؛ للمديرة فقط"
+            />
+          </div>
           <div className="stats-grid">
             <Stat
               title="مواعيد الشهر"
@@ -93,7 +113,7 @@ export default function ReportsPage() {
             />
             <Stat
               title="إيرادات الشهر"
-              value={money(finance.month_total||0)}
+              value={money(finance.month_total || 0)}
               icon={Wallet}
               color="yellow"
               detail="الدفعات المستلمة خلال الشهر"

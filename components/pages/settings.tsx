@@ -1,11 +1,7 @@
 "use client";
 import { useWorkspaceContext } from "@/components/workspace-context";
-import {
-statusLabels
-} from "@/components/workspace-shared";
-import {
-ShieldCheck
-} from "lucide-react";
+import { statusLabels } from "@/components/workspace-shared";
+import { ShieldCheck } from "lucide-react";
 export default function SettingsPage() {
   const { setup, profile, page, data, role, admin, currency, center, open } =
     useWorkspaceContext();
@@ -43,8 +39,8 @@ export default function SettingsPage() {
               <div>
                 <h2>الموظفون والصلاحيات</h2>
                 <p>
-                  تُنشأ حسابات الدخول بشكل آمن عبر Supabase Auth. راجع دليل
-                  الإدارة.
+                  حسابان ثابتان فقط: مديرة واحدة وموظفة استقبال واحدة. لا يوجد
+                  زر لإنشاء حساب إضافي.
                 </p>
               </div>
               <ShieldCheck size={22} />
@@ -84,6 +80,26 @@ export default function SettingsPage() {
             </div>
           </section>
           <section className="panel profile-panel">
+            <h2>قوالب تذكير المواعيد</h2>
+            <p>
+              الرموز: {"{{name}}"} و{"{{date}}"} و{"{{time}}"} و{"{{center}}"} و
+              {"{{phone}}"}. لا تضيفي معلومات علاجية.
+            </p>
+            {data("message_templates").map((t) => (
+              <div key={t.id}>
+                <h3>{t.subject}</h3>
+                <p style={{ whiteSpace: "pre-wrap" }}>{t.body}</p>
+                <button
+                  disabled={setup}
+                  className="secondary"
+                  onClick={() => open("message_templates", t)}
+                >
+                  تعديل القالب
+                </button>
+              </div>
+            ))}
+          </section>
+          <section className="panel profile-panel">
             <h2>الأمان والنسخ الاحتياطي</h2>
             <p>
               لا تُخزّن الأطفال والأهالي دون اتصال. يجب تفعيل النسخ الاحتياطي
@@ -91,7 +107,8 @@ export default function SettingsPage() {
               قبل التشغيل.
             </p>
             <p>
-              إرسال الرسائل الخارجية غير مفعّل. لا تُرسل أي رسائل واتساب تلقائيًا.
+              WhatsApp يدوي بعد المراجعة، والإيميل اختياري بعد ضبط Resend. لا
+              توجد رسائل تلقائية.
             </p>
           </section>
         </>

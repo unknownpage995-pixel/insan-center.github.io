@@ -1,15 +1,8 @@
 "use client";
-import { Empty,Toolbar } from "@/components/ui/primitives";
+import { Empty, Toolbar } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
-import {
-days
-} from "@/components/workspace-shared";
-import {
-Clock,
-Heart,
-Plus,
-Stethoscope
-} from "lucide-react";
+import { days } from "@/components/workspace-shared";
+import { Clock, Heart, Plus, Stethoscope } from "lucide-react";
 export default function CatalogPage() {
   const {
     setup,
@@ -19,6 +12,7 @@ export default function CatalogPage() {
     setSearch,
     data,
     canManage,
+    admin,
     money,
     find,
     open,
@@ -90,7 +84,7 @@ export default function CatalogPage() {
                         </div>
                       </>
                     )}
-                    {canManage && (
+                    {admin && (
                       <button
                         disabled={setup}
                         title={
@@ -117,7 +111,7 @@ export default function CatalogPage() {
               />
             )}
           </section>
-          {page === "specialists" && canManage && (
+          {page === "specialists" && admin && (
             <section className="panel profile-panel">
               <div className="panel-title">
                 <div>

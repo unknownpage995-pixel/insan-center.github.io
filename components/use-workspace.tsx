@@ -1,25 +1,24 @@
 "use client";
+import dynamic from "next/dynamic";
+const AppointmentMessages=dynamic(()=>import("./appointment-messages"));
+import { CENTER } from "@/lib/center-profile";
 import { Empty } from "@/components/ui/primitives";
 import {
-dateLabel,
-fields,
-localDate,
-nav,
-statusLabels,
-time,
-type Props,
-type Row
+  dateLabel,
+  fields,
+  localDate,
+  nav,
+  statusLabels,
+  time,
+  type Props,
+  type Row,
 } from "@/components/workspace-shared";
 import { buildAppointmentIndexes } from "@/lib/appointment-index";
 import { csrfFetch } from "@/lib/client-request";
 import { balance } from "@/lib/domain";
-import {
-CalendarDays,
-ChevronLeft,
-Wallet
-} from "lucide-react";
-import { usePathname,useRouter,useSearchParams } from "next/navigation";
-import { useEffect,useMemo,useState,useTransition } from "react";
+import { CalendarDays, ChevronLeft, Wallet } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState, useTransition } from "react";
 export function useWorkspace({
   initial,
   profile,
@@ -38,13 +37,13 @@ export function useWorkspace({
   function loadMonth(value: string) {
     const p = new URLSearchParams(params);
     p.set("month", value);
-    if(pathname==='/')p.set("view",page);
+    if (pathname === "/") p.set("view", page);
     router.push(pathname + "?" + p.toString());
   }
   function changePaymentPage(value: number) {
     const p = new URLSearchParams(params);
     p.set("paymentsPage", String(value));
-    if(pathname==='/')p.set("view","payments");
+    if (pathname === "/") p.set("view", "payments");
     router.push(pathname + "?" + p.toString());
   }
   const [page, setPage] = useState(initialPage);
@@ -82,7 +81,7 @@ export function useWorkspace({
       currency,
       maximumFractionDigits: 2,
     }).format(Number(n));
-  const center = data("center_settings")[0];
+  const center = data("center_settings")[0] || CENTER;
   const centerName = center?.name || "مركز إدراك للتعليم والتمكين";
   const find = (table: string, id: string) =>
     data(table).find((r) => r.id === id);
@@ -95,15 +94,14 @@ export function useWorkspace({
   );
   const daily = indexes.byDate.get(today) || [];
   const activeAppts = appointments.filter(
-    (a) => !["cancelled", "rescheduled"].includes(a.status)&&localDate(a.starts_at).startsWith(month),
+    (a) =>
+      !["cancelled", "rescheduled"].includes(a.status) &&
+      localDate(a.starts_at).startsWith(month),
   );
-  const due = (a: Row) =>
-    !admin && a.created_by !== profile?.id
-      ? 0
-      : balance(a.fee, [a.paid_total || 0]);
+  const due = (a: Row) => balance(a.fee, [a.paid_total || 0]);
   const totalDue = activeAppts.reduce((s, a) => s + due(a), 0);
-  const finance=data('_finance')[0]||{};
-  const dailyRevenue = Number(finance.day_total||0);
+  const finance = data("_finance")[0] || {};
+  const dailyRevenue = Number(finance.day_total || 0);
   const monthAppts = appointments.filter((a) =>
     localDate(a.starts_at).startsWith(reportMonth),
   );
@@ -118,7 +116,7 @@ export function useWorkspace({
     }
   }, [toast]);
   function navigate(p: string) {
-    if (["settings", "reports"].includes(p)) {
+    if (["settings", "reports", "expenses"].includes(p)) {
       router.push("/" + p);
       return;
     }
@@ -167,8 +165,17 @@ export function useWorkspace({
     });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || "تعذّر تنفيذ العملية");
+    if (entity === "payments" && result.data) {
+      const p = result.data;
+      setReceipt({
+        ...p,
+        patient: find("patients", p.patient_id)?.full_name || "ملف",
+        method: statusLabels[p.method],
+      });
+    }
     startTransition(() => router.refresh());
     setToast("تم حفظ التغييرات بنجاح");
+    return result.data;
   }
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -197,6 +204,17 @@ export function useWorkspace({
         )?.patient_id;
         payload.idempotency_key = form.idempotency_key ?? crypto.randomUUID();
         setForm((f) => ({ ...f, idempotency_key: payload.idempotency_key }));
+      }
+      if (entity === "expenses") payload.idempotency_key = form.idempotency_key;
+      if (entity === "profiles") payload.role = modal.row?.role;
+      if (entity === "patients") {
+        for (const key of [
+          "requested_service_id",
+          "responsible_specialist_id",
+          "guardian_email",
+          "address",
+        ])
+          payload[key] = form[key] || null;
       }
       if (["patients", "services", "specialists", "profiles"].includes(entity))
         payload.active = form.active ?? true;
@@ -244,7 +262,7 @@ export function useWorkspace({
               <th>الموعد</th>
               <th>الحالة</th>
               {!compact && <th>الحضور</th>}
-              <th></th>
+              <th>إجراءات</th>
             </tr>
           </thead>
           <tbody>
@@ -312,6 +330,7 @@ export function useWorkspace({
                       التفاصيل <ChevronLeft size={14} />
                     </button>
                   }
+                  {!compact && <AppointmentMessages appointment={a} />}
                 </td>
               </tr>
             ))}
@@ -387,7 +406,10 @@ export function useWorkspace({
                 <td>{statusLabels[p.method]}</td>
                 <td>{dateLabel(p.created_at)}</td>
                 <td>
-                  #{p.id.slice(0, 8)}{" "}
+                  #
+                  {p.receipt_no
+                    ? String(p.receipt_no).padStart(8, "0")
+                    : p.id.slice(0, 8)}{" "}
                   <button
                     className="link"
                     onClick={() =>
@@ -417,11 +439,29 @@ export function useWorkspace({
   }
   async function exportExcel() {
     try {
-      const response=await fetch('/api/report-payments?month='+reportMonth,{cache:'no-store',credentials:'same-origin'});
-      const report=await response.json();if(!response.ok)throw new Error('Report unavailable');
-      const reportPayments:Row[]=report.data;
+      const response = await fetch(
+        "/api/report-payments?month=" + reportMonth,
+        { cache: "no-store", credentials: "same-origin" },
+      );
+      const report = await response.json();
+      if (!response.ok) throw new Error("Report unavailable");
+      const reportPayments: Row[] = report.data;
       const ExcelJS = await import("exceljs");
       const book = new ExcelJS.Workbook();
+      const reportSummary = data("_report")[0];
+      if (admin && reportSummary) {
+        const summary = book.addWorksheet("صافي الإيرادات", {
+          views: [{ rightToLeft: true }],
+        });
+        summary.addRow(["الشهر", "الإيرادات", "المصروفات", "صافي الإيرادات"]);
+        summary.addRow([
+          reportMonth,
+          Number(reportSummary.revenue),
+          Number(reportSummary.expenses),
+          Number(reportSummary.net),
+        ]);
+      }
+
       const sheet = book.addWorksheet("المواعيد", {
         views: [{ rightToLeft: true }],
       });
@@ -451,15 +491,14 @@ export function useWorkspace({
         views: [{ rightToLeft: true }],
       });
       finance.addRow(["صاحب الملف", "التاريخ", "المبلغ", "الطريقة"]);
-      reportPayments
-        .forEach((p) =>
-          finance.addRow([
-            find("patients", p.patient_id)?.full_name,
-            dateLabel(p.created_at),
-            Number(p.amount),
-            statusLabels[p.method],
-          ]),
-        );
+      reportPayments.forEach((p) =>
+        finance.addRow([
+          find("patients", p.patient_id)?.full_name,
+          dateLabel(p.created_at),
+          Number(p.amount),
+          statusLabels[p.method],
+        ]),
+      );
       const workload = book.addWorksheet("الأخصائيون", {
         views: [{ rightToLeft: true }],
       });

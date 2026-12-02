@@ -1,17 +1,12 @@
 "use client";
 import { Stat } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
-import {
-dateLabel
-} from "@/components/workspace-shared";
-import {
-Clock,
-CreditCard,
-Wallet
-} from "lucide-react";
+import { dateLabel } from "@/components/workspace-shared";
+import { Clock, CreditCard, Wallet } from "lucide-react";
 export default function PaymentsPage() {
   const {
     setup,
+    admin,
     paymentPage,
     paymentCount,
     changePaymentPage,
@@ -41,13 +36,15 @@ export default function PaymentsPage() {
               color="green"
               detail="الدفعات المسجلة اليوم"
             />
-            <Stat
-              title="إجمالي التحصيل"
-              value={money(finance.all_total||0)}
-              icon={CreditCard}
-              color="blue"
-              detail="جميع الدفعات المسموحة للحساب"
-            />
+            {admin && (
+              <Stat
+                title="إجمالي التحصيل"
+                value={money(finance.all_total || 0)}
+                icon={CreditCard}
+                color="blue"
+                detail="جميع الدفعات المسموحة للحساب"
+              />
+            )}
             <Stat
               title="أرصدة مستحقة"
               value={money(totalDue)}

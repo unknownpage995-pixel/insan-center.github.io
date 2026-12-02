@@ -2,6 +2,7 @@
 import FocusDialog from "./focus-dialog";
 type Receipt = {
   id: string;
+  receipt_no?: number | string;
   amount: number | string;
   created_at: string;
   method: string;
@@ -20,11 +21,22 @@ export default function ReceiptDialog({
 }) {
   return (
     <FocusDialog onClose={onClose} labelledBy="receipt-title">
-      <article data-receipt>
+      <article data-receipt className="premium-receipt">
+        <img
+          src="/brand/idrak-symbol.webp"
+          width="60"
+          height="60"
+          alt="شعار إدراك"
+        />
+        <p>من الإدراك تبدأ الرحلة</p>
         <h2 id="receipt-title">إيصال دفعة — {center}</h2>
         <dl>
           <dt>رقم الإيصال</dt>
-          <dd dir="ltr">{receipt.id}</dd>
+          <dd dir="ltr">
+            {receipt.receipt_no
+              ? `IDR-${String(receipt.receipt_no).padStart(8, "0")}`
+              : receipt.id}
+          </dd>
           <dt>صاحب الملف</dt>
           <dd>{receipt.patient}</dd>
           <dt>المبلغ</dt>
@@ -43,6 +55,10 @@ export default function ReceiptDialog({
             })}
           </dd>
         </dl>
+        <p>
+          رام الله – دوار الساعة – شارع مجمع فلسطين الطبي – برج الأمواج B5. ·
+          0569296716
+        </p>
         <p>هذا إيصال بالدفعة المحددة فقط، وليس كشف حساب شاملًا.</p>
       </article>
       <div className="modal-actions no-print">

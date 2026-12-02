@@ -1,18 +1,13 @@
 "use client";
-import { Empty,Toolbar } from "@/components/ui/primitives";
+import PatientFiles from "../patient-files";
+import { Empty, Toolbar } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
-import {
-dateLabel,
-type Row
-} from "@/components/workspace-shared";
-import {
-ArrowLeft,
-ChevronLeft,
-Users
-} from "lucide-react";
+import { dateLabel, type Row } from "@/components/workspace-shared";
+import { ArrowLeft, ChevronLeft, Users } from "lucide-react";
 export default function PatientsPage() {
   const {
     setup,
+    find,
     profile,
     page,
     search,
@@ -37,11 +32,62 @@ export default function PatientsPage() {
       {page === "patients" &&
         (selected ? (
           <>
+            <PatientFiles
+              key={selected.id}
+              patientId={selected.id}
+              setup={setup}
+            />
             <section className="panel profile-panel">
               <button className="link" onClick={() => setSelected(null)}>
                 العودة إلى الملفات <ArrowLeft size={15} />
               </button>
               <h2>{selected.full_name}</h2>
+              <div className="profile-details">
+                <div>
+                  الجنس
+                  <strong>
+                    {
+                      (
+                        {
+                          male: "ذكر",
+                          female: "أنثى",
+                          unspecified: "غير محدد",
+                        } as Row
+                      )[selected.gender || "unspecified"]
+                    }
+                  </strong>
+                </div>
+                <div>
+                  المنطقة / العنوان
+                  <strong>{selected.address || "غير مسجل"}</strong>
+                </div>
+                <div>
+                  الخدمة المطلوبة
+                  <strong>
+                    {find("services", selected.requested_service_id)?.name ||
+                      "غير محددة"}
+                  </strong>
+                </div>
+                <div>
+                  الأخصائي المسؤول
+                  <strong>
+                    {find("specialists", selected.responsible_specialist_id)
+                      ?.full_name || "غير محدد"}
+                  </strong>
+                </div>
+                <div>
+                  إيميل ولي الأمر
+                  <strong dir="ltr">
+                    {selected.guardian_email || "غير مسجل"}
+                  </strong>
+                </div>
+                <div>
+                  موافقة التواصل
+                  <strong>
+                    {selected.communication_consent ? "مسجلة" : "غير مسجلة"}
+                  </strong>
+                </div>
+              </div>
               <p>رقم الملف: {selected.id}</p>
               <div className="profile-details">
                 <div>

@@ -1,43 +1,64 @@
 "use client";
 import LogoutForm from "@/components/logout-form";
 import {
-dateLabel,
-nav,
-statusLabels,
-time,
-type Props
+  dateLabel,
+  nav,
+  statusLabels,
+  time,
+  type Props,
 } from "@/components/workspace-shared";
 import {
-ArrowLeft,
-Bell,
-CalendarDays,
-Check,
-ChevronLeft,
-Download,
-Heart,
-LogOut,
-Menu,
-Plus,
-ShieldCheck,
-X
+  ArrowLeft,
+  Bell,
+  CalendarDays,
+  Check,
+  ChevronLeft,
+  Download,
+  Heart,
+  LogOut,
+  Menu,
+  Plus,
+  ShieldCheck,
+  X,
 } from "lucide-react";
+const ExpensesPage=dynamic(()=>import("./pages/expenses"),{loading:SectionLoading});
 import DashboardPage from "./pages/dashboard";
 import dynamic from "next/dynamic";
-import ReceiptDialog from "./modals/receipt";
+const ReceiptDialog=dynamic(()=>import("./modals/receipt"),{loading:SectionLoading});
 import { useWorkspace } from "./use-workspace";
 import { WorkspaceContext } from "./workspace-context";
-function SectionLoading(){return <p role="status" aria-live="polite">جارٍ تحميل القسم…</p>;}
+function SectionLoading() {
+  return (
+    <p role="status" aria-live="polite">
+      جارٍ تحميل القسم…
+    </p>
+  );
+}
 
-const PatientsPage = dynamic(() => import("@/components/pages/patients"),{loading:SectionLoading});
+const PatientsPage = dynamic(() => import("@/components/pages/patients"), {
+  loading: SectionLoading,
+});
 const AppointmentsPage = dynamic(
   () => import("@/components/pages/appointments"),
 );
-const CatalogPage = dynamic(() => import("@/components/pages/catalog"),{loading:SectionLoading});
-const PaymentsPage = dynamic(() => import("@/components/pages/payments"),{loading:SectionLoading});
-const ReportsPage = dynamic(() => import("@/components/pages/reports"),{loading:SectionLoading});
-const HelpPage = dynamic(() => import("@/components/pages/help"),{loading:SectionLoading});
-const SettingsPage = dynamic(() => import("@/components/pages/settings"),{loading:SectionLoading});
-const EditorPage = dynamic(() => import("@/components/modals/editor"),{loading:SectionLoading});
+const CatalogPage = dynamic(() => import("@/components/pages/catalog"), {
+  loading: SectionLoading,
+});
+const PaymentsPage = dynamic(() => import("@/components/pages/payments"), {
+  loading: SectionLoading,
+});
+const ReportsPage = dynamic(() => import("@/components/pages/reports"), {
+  loading: SectionLoading,
+});
+const HelpPage = dynamic(() => import("@/components/pages/help"), {
+  loading: SectionLoading,
+});
+const SettingsPage = dynamic(() => import("@/components/pages/settings"), {
+  loading: SectionLoading,
+});
+const EditorPage = dynamic(() => import("@/components/modals/editor"), {
+  loading: SectionLoading,
+});
 export default function Workspace(props: Props) {
   const value = useWorkspace(props);
   const {
@@ -101,7 +122,8 @@ export default function Workspace(props: Props) {
               .filter(
                 ([id]) =>
                   !(
-                    role === "reception" && ["reports", "settings"].includes(id)
+                    role === "reception" &&
+                    ["reports", "settings", "expenses"].includes(id)
                   ),
               )
               .map(([id, label, Icon]) => (
@@ -230,7 +252,9 @@ export default function Workspace(props: Props) {
           )}
           <main className="content">
             <p className="form-note">
-              المواعيد والأرصدة لشهر {month}، مع هامش أسبوع للجدولة. جدول الدفعات: الصفحة {paymentPage} (حتى 50 دفعة). الإجماليات من قاعدة البيانات، وتصدير الدفعات يشمل كامل الشهر المختار.
+              المواعيد والأرصدة لشهر {month}، مع هامش أسبوع للجدولة. جدول
+              الدفعات: الصفحة {paymentPage} (حتى 50 دفعة). الإجماليات من قاعدة
+              البيانات، وتصدير الدفعات يشمل كامل الشهر المختار.
             </p>
             {setup && (
               <div className="setup-banner">
@@ -310,7 +334,7 @@ export default function Workspace(props: Props) {
                           : "حجز موعد جديد"}
                     </button>
                   )}
-                {canManage && ["services", "specialists"].includes(page) && (
+                {admin && ["services", "specialists"].includes(page) && (
                   <button
                     disabled={setup}
                     title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
@@ -329,6 +353,7 @@ export default function Workspace(props: Props) {
             {page === "appointments" && <AppointmentsPage />}
             {["specialists", "services"].includes(page) && <CatalogPage />}
             {page === "payments" && <PaymentsPage />}
+            {page === "expenses" && <ExpensesPage />}
             {page === "reports" && <ReportsPage />}
             {page === "help" && <HelpPage />}
             {page === "settings" && <SettingsPage />}
@@ -359,7 +384,7 @@ export default function Workspace(props: Props) {
             </button>
           </div>
         )}
-        {value.modal&&<EditorPage />}
+        {value.modal && <EditorPage />}
         {value.receipt && (
           <ReceiptDialog
             receipt={value.receipt as any}

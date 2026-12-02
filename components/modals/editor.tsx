@@ -1,19 +1,15 @@
 "use client";
 import { useWorkspaceContext } from "@/components/workspace-context";
 import {
-dateLabel,
-days,
-fields,
-statusLabels,
-time,
-type Row
+  dateLabel,
+  days,
+  fields,
+  statusLabels,
+  time,
+  type Row,
 } from "@/components/workspace-shared";
 import { prepareLogo } from "@/lib/logo";
-import {
-Check,
-Clock,
-X
-} from "lucide-react";
+import { Check, Clock, X } from "lucide-react";
 import FocusDialog from "./focus-dialog";
 export default function EditorPage() {
   const {
@@ -52,6 +48,8 @@ export default function EditorPage() {
                 {
                   (
                     {
+                      expenses: "مصروف",
+                      message_templates: "قالب رسالة",
                       patients: "ملف طفل أو أسرة",
                       appointments: "موعد",
                       specialists: "أخصائي",
@@ -81,6 +79,7 @@ export default function EditorPage() {
                 ولي أمره للتواصل. لا تسجّل معلومات سريرية حساسة هنا.
               </p>
             )}
+            {modal.entity==='appointments'&&!admin&&form.service_id&&find('services',form.service_id)?.price===null&&<p className="form-note">هذه الخدمة بلا سعر معتمد. تواصلي مع المديرة لتحديد السعر قبل الحجز.</p>}
             <div className="form-grid">
               {(fields[modal.entity] || []).map(([key, label, type]) => (
                 <label
@@ -88,20 +87,45 @@ export default function EditorPage() {
                   className={type === "textarea" ? "span-two" : ""}
                 >
                   {label}
-                  {[
-                    "patients",
-                    "specialists",
-                    "services",
-                    "profile",
-                    "appointment",
-                    "method",
-                    "role",
-                    "day",
-                    "currency",
-                    "beneficiary_type",
-                  ].includes(type || "") ? (
-                    <select
-                      required={type !== "profile"}
+                  {type === "checkbox" ? (
+                    <input aria-label={label}
+                      type="checkbox"
+                      checked={form[key] === true}
+                      onChange={(e) =>
+                        setForm({ ...form, [key]: e.target.checked })
+                      }
+                    />
+                  ) : type === "gender" ? (
+                    <select aria-label={label}
+                      value={form[key] || "unspecified"}
+                      onChange={(e) =>
+                        setForm({ ...form, [key]: e.target.value })
+                      }
+                    >
+                      <option value="unspecified">غير محدد</option>
+                      <option value="male">ذكر</option>
+                      <option value="female">أنثى</option>
+                    </select>
+                  ) : [
+                      "patients",
+                      "specialists",
+                      "services",
+                      "profile",
+                      "appointment",
+                      "method",
+                      "role",
+                      "day",
+                      "currency",
+                      "beneficiary_type",
+                    ].includes(type || "") ? (
+                    <select aria-label={label}
+                      required={
+                        type !== "profile" &&
+                        ![
+                          "requested_service_id",
+                          "responsible_specialist_id",
+                        ].includes(key)
+                      }
                       value={form[key] ?? ""}
                       onChange={(e) => {
                         const value = e.target.value;
@@ -170,7 +194,7 @@ export default function EditorPage() {
                       ))}
                     </select>
                   ) : type === "textarea" ? (
-                    <textarea
+                    <textarea aria-label={label}
                       rows={3}
                       value={form[key] ?? ""}
                       onChange={(e) =>
@@ -178,7 +202,8 @@ export default function EditorPage() {
                       }
                     />
                   ) : (
-                    <input
+                    <input aria-label={label}
+                      readOnly={key === "fee" && !admin}
                       required={
                         !["optional", "email", "date"].includes(type || "")
                       }
