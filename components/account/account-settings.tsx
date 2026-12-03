@@ -212,7 +212,7 @@ export default function AccountSettings({
                 autoComplete="username"
                 minLength={3}
                 maxLength={30}
-                pattern="[a-z][a-z0-9._-]{2,29}"
+                pattern="[a-z][a-z0-9.]{2,29}"
                 onChange={(event) =>
                   setUsername(event.target.value.toLowerCase())
                 }
@@ -221,7 +221,7 @@ export default function AccountSettings({
               />
               <small id="username-help">
                 3 إلى 30 خانة؛ يبدأ بحرف إنجليزي صغير ويقبل الحروف والأرقام
-                والنقطة والشرطة والشرطة السفلية.
+                والنقطة.
               </small>
               <small id="username-availability" role="status" aria-live="polite">
                 {cleanUsername === initialUsername

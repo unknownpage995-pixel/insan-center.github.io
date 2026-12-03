@@ -4,7 +4,7 @@ export const usernameSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z][a-z0-9._-]{2,29}$/);
+  .regex(/^[a-z][a-z0-9.]{2,29}$/);
 
 export const newPasswordSchema = z
   .string()

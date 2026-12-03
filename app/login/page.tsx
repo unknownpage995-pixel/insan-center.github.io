@@ -3,7 +3,7 @@ import { db, configured } from "@/lib/supabase";
 import { consumeLimit } from "@/lib/rate-limit";
 import { LoginSubmit, PasswordInput } from "./login-controls";
 
-const usernamePattern = /^[a-z][a-z0-9._-]{2,29}$/;
+const usernamePattern = /^[a-z][a-z0-9.]{2,29}$/;
 
 async function login(form: FormData) {
   "use server";
@@ -89,7 +89,8 @@ export default async function Login({
           )}
           {p.error === "locked" && (
             <div className="alert" role="alert">
-              تم إيقاف محاولات الدخول مؤقتًا. انتظر دقيقة ثم حاول مجددًا.
+              تجاوزت محاولات هذا الاسم الحد المسموح. تتجدد المحاولات بعد انتهاء
+              نافذة الـ15 دقيقة.
             </div>
           )}
           {p.error === "config" && (
@@ -107,7 +108,7 @@ export default async function Login({
               autoComplete="username"
               minLength={3}
               maxLength={30}
-              pattern="[a-z][a-z0-9._-]{2,29}"
+              pattern="[a-z][a-z0-9.]{2,29}"
             />
           </label>
           <label>

@@ -66,7 +66,7 @@ export async function proxy(req: NextRequest) {
       new TextEncoder().encode(ip),
     );
     const key =
-      "login:" +
+      "iplogin:" +
       Array.from(new Uint8Array(digest), (b) =>
         b.toString(16).padStart(2, "0"),
       ).join("");

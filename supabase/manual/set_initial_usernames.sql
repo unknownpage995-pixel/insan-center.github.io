@@ -1,7 +1,7 @@
 -- Run only after reviewing both existing Auth UUIDs and the selected usernames.
 -- Replace every placeholder before execution; do not invent or reuse names.
--- Usernames must be 3-30 lowercase English letters, digits, dots, underscores
--- or hyphens, and must start with an English letter.
+-- Usernames must be 3-30 lowercase English letters, digits or dots, and must
+-- start with an English letter.
 -- This transaction changes Auth emails to <username>@idrak.internal and
 -- requires each account to set a new password at its next sign-in.
 -- Check that Auth email-change confirmation is disabled before running.

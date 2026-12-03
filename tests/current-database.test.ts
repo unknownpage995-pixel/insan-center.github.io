@@ -325,20 +325,28 @@ test("008 refuses existing excess accounts without deleting them", async () => {
 });
 
 test("009 enforces the lowercase username format and case-insensitive uniqueness", async () => {
-  for (const username of ["ab", "1abc", "Aabc", "a".repeat(31), "a b c"]) {
+  for (const username of [
+    "ab",
+    "1abc",
+    "Aabc",
+    "a".repeat(31),
+    "a_bcd",
+    "a-bcd",
+    "a b c",
+  ]) {
     await assert.rejects(
       db.query("update profiles set username=$1 where id=$2", [username, admin]),
       { code: "23514" },
     );
   }
-  await db.query("update profiles set username='admin.test_1' where id=$1", [
+  await db.query("update profiles set username='admin.test1' where id=$1", [
     admin,
   ]);
-  await db.query("update profiles set username='reception_1' where id=$1", [
+  await db.query("update profiles set username='reception1' where id=$1", [
     reception,
   ]);
   await assert.rejects(
-    db.query("update profiles set username='admin.test_1' where id=$1", [
+    db.query("update profiles set username='admin.test1' where id=$1", [
       reception,
     ]),
     { code: "23505" },
@@ -356,14 +364,14 @@ test("009 enforces the lowercase username format and case-insensitive uniqueness
 
 test("change_own_username changes only the caller's username and not their fixed role", async () =>
   as(reception, async () => {
-    await db.query("select change_own_username('desk.user_9')");
+    await db.query("select change_own_username('desk.user9')");
     const ownProfile = (
       await db.query<{ username: string; role: string }>(
         "select username,role from profiles where id=$1",
         [reception],
       )
     ).rows[0];
-    assert.deepEqual(ownProfile, { username: "desk.user_9", role: "reception" });
+    assert.deepEqual(ownProfile, { username: "desk.user9", role: "reception" });
     assert.equal((await db.query("select * from profiles")).rows.length, 1);
     await assert.rejects(
       db.query("select change_own_username($1)", ["a".repeat(31)]),
@@ -408,7 +416,7 @@ test("reception cannot read or modify another profile; own password flag is isol
         [admin],
       )
     ).rows[0].username,
-    "admin.test_1",
+    "admin.test1",
   );
   assert.equal(
     (
@@ -421,10 +429,35 @@ test("reception cannot read or modify another profile; own password flag is isol
   );
 });
 
-test("username login rate key fits the existing five-attempt fixed one-minute window", async () => {
+test("username login limit resets after fifteen minutes and remains separate from the IP limit", async () => {
+  const usernameKey = "login:" + "b".repeat(64);
+  const ipKey = "iplogin:" + "c".repeat(64);
   for (let i = 1; i <= 6; i++) {
     const r = await db.query<{ ok: boolean }>(
-      "select consume_request_limit('login:'||repeat('b',64),5) as ok",
+      "select consume_request_limit($1,5) as ok",
+      [usernameKey],
+    );
+    assert.equal(r.rows[0].ok, i <= 5);
+  }
+
+  await db.query(
+    "update request_limits set window_start=now()-interval '16 minutes' where key=$1",
+    [usernameKey],
+  );
+  assert.equal(
+    (
+      await db.query<{ ok: boolean }>(
+        "select consume_request_limit($1,5) as ok",
+        [usernameKey],
+      )
+    ).rows[0].ok,
+    true,
+  );
+
+  for (let i = 1; i <= 6; i++) {
+    const r = await db.query<{ ok: boolean }>(
+      "select consume_request_limit($1,5) as ok",
+      [ipKey],
     );
     assert.equal(r.rows[0].ok, i <= 5);
   }
