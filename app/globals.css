@@ -3906,6 +3906,37 @@ button,
     text-align: center
 }
 
+.password-checklist {
+    display: grid;
+    gap: 6px;
+    margin: -8px 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-secondary);
+    font-size: 12px
+}
+
+.password-checklist li {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.password-checklist li span {
+    width: 18px;
+    color: var(--text-secondary);
+    text-align: center
+}
+
+.password-checklist li.met,
+.password-checklist li.met span {
+    color: var(--blue)
+}
+
+.password-field-error {
+    color: #a34253
+}
+
 @media(max-width:760px) {
     .bulk-email-form {
         padding: 17px
@@ -4164,6 +4195,26 @@ button,
     background: #f4f8fb;
 }
 
+.recovery-login-link {
+    display: inline-flex;
+    color: var(--text-link);
+    text-decoration: none;
+}
+
+.recovery-login-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.recovery-cooldown-help {
+    width: min(100%, 420px);
+    margin-top: -12px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+}
+
 .account-page {
     width: min(100% - 32px, 900px);
     margin-inline: auto;
@@ -4209,6 +4260,38 @@ button,
 
 .account-panel > p {
     margin-bottom: 18px;
+}
+
+.account-information {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+.account-information > div {
+    display: grid;
+    grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 16px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.account-information > div:last-child {
+    border-bottom: 0;
+}
+
+.account-information dt {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.account-information dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--text);
+    text-align: end;
 }
 
 .account-panel form {

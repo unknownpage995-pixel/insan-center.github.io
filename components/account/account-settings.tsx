@@ -145,6 +145,12 @@ export default function AccountSettings({
     };
   }, [cleanUsername, initialUsername, validUsername]);
 
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(""), 3500);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
   async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -160,7 +166,7 @@ export default function AccountSettings({
       setNewPassword("");
       setConfirmPassword("");
       setMessageKind("success");
-      setMessage("تم تحديث كلمة المرور وإنهاء الجلسات الأخرى.");
+      setMessage("تم تحديث كلمة المرور بنجاح");
       if (passwordOnly) window.location.assign("/");
     } catch (error) {
       setMessageKind("error");
@@ -199,9 +205,92 @@ export default function AccountSettings({
 
   return (
     <div className="account-settings">
+      <section className="panel account-panel">
+        <h2>تغيير كلمة المرور</h2>
+        <p>استخدم كلمة مرور لا تقل عن 10 خانات وتضم حرفًا ورقمًا.</p>
+        <form onSubmit={changePassword} aria-busy={busy}>
+          <PasswordField
+            label="كلمة المرور الحالية"
+            value={currentPassword}
+            autoComplete="current-password"
+            onChange={setCurrentPassword}
+          />
+          <PasswordField
+            label="كلمة المرور الجديدة"
+            value={newPassword}
+            autoComplete="new-password"
+            onChange={setNewPassword}
+          />
+          <div className="password-strength" aria-live="polite">
+            <div
+              className="password-strength-meter"
+              aria-label={`قوة كلمة المرور: ${strength} من 4`}
+            >
+              <span style={{ width: `${(strength / 4) * 100}%` }} />
+            </div>
+            <strong>
+              {strength <= 1
+                ? "ضعيفة"
+                : strength < 4
+                  ? "متوسطة"
+                  : "مستوفية للشروط"}
+            </strong>
+          </div>
+          <ul className="password-requirements">
+            <li className={requirements.length ? "valid" : ""}>
+              10 خانات على الأقل
+            </li>
+            <li className={requirements.letter ? "valid" : ""}>
+              حرف واحد على الأقل
+            </li>
+            <li className={requirements.number ? "valid" : ""}>
+              رقم واحد على الأقل
+            </li>
+            <li className={requirements.notUsername ? "valid" : ""}>
+              لا تطابق اسم المستخدم
+            </li>
+          </ul>
+          <PasswordField
+            label="تأكيد كلمة المرور الجديدة"
+            value={confirmPassword}
+            autoComplete="new-password"
+            onChange={setConfirmPassword}
+          />
+          {confirmPassword && !confirmationValid && (
+            <small className="field-error" role="alert">
+              كلمتا المرور غير متطابقتين.
+            </small>
+          )}
+          <button
+            className="primary"
+            disabled={
+              busy ||
+              !currentPassword ||
+              !validPassword ||
+              !requirements.notUsername ||
+              !confirmationValid
+            }
+            aria-busy={busy}
+          >
+            {busy ? "جارٍ التحديث..." : "تحديث كلمة المرور"}
+          </button>
+        </form>
+      </section>
+      {!passwordOnly && (
+        <section className="panel account-panel account-information-panel">
+          <h2>معلومات الحساب</h2>
+          <p>هذه البيانات للعرض فقط.</p>
+          <dl className="account-information" aria-label="معلومات الحساب">
+            <div>
+              <dt>اسم المستخدم</dt>
+              <dd dir="ltr">{username || "غير محدد"}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
       {!passwordOnly && (
         <section className="panel account-panel">
-          <h2>اسم المستخدم</h2>
+          <h2>تغيير اسم المستخدم</h2>
           <p>يُستخدم هذا الاسم لتسجيل الدخول، ولا يُعرض البريد الداخلي.</p>
           <form onSubmit={changeUsername} aria-busy={busy}>
             <label className="account-field">
@@ -260,76 +349,9 @@ export default function AccountSettings({
         </section>
       )}
 
-      <section className="panel account-panel">
-        <h2>كلمة المرور</h2>
-        <p>استخدم كلمة مرور لا تقل عن 10 خانات وتضم حرفًا ورقمًا.</p>
-        <form onSubmit={changePassword} aria-busy={busy}>
-          <PasswordField
-            label="كلمة المرور الحالية"
-            value={currentPassword}
-            autoComplete="current-password"
-            onChange={setCurrentPassword}
-          />
-          <PasswordField
-            label="كلمة المرور الجديدة"
-            value={newPassword}
-            autoComplete="new-password"
-            onChange={setNewPassword}
-          />
-          <div className="password-strength" aria-live="polite">
-            <div
-              className="password-strength-meter"
-              aria-label={`قوة كلمة المرور: ${strength} من 4`}
-            >
-              <span style={{ width: `${(strength / 4) * 100}%` }} />
-            </div>
-            <strong>
-              {strength <= 1
-                ? "ضعيفة"
-                : strength < 4
-                  ? "متوسطة"
-                  : "مستوفية للشروط"}
-            </strong>
-          </div>
-          <ul className="password-requirements">
-            <li className={requirements.length ? "valid" : ""}>
-              10 خانات على الأقل
-            </li>
-            <li className={requirements.letter ? "valid" : ""}>حرف واحد على الأقل</li>
-            <li className={requirements.number ? "valid" : ""}>رقم واحد على الأقل</li>
-            <li className={requirements.notUsername ? "valid" : ""}>
-              لا تطابق اسم المستخدم
-            </li>
-          </ul>
-          <PasswordField
-            label="تأكيد كلمة المرور الجديدة"
-            value={confirmPassword}
-            autoComplete="new-password"
-            onChange={setConfirmPassword}
-          />
-          {confirmPassword && !confirmationValid && (
-            <small className="field-error" role="alert">
-              كلمتا المرور غير متطابقتين.
-            </small>
-          )}
-          <button
-            className="primary"
-            disabled={
-              busy ||
-              !currentPassword ||
-              !validPassword ||
-              !requirements.notUsername ||
-              !confirmationValid
-            }
-            aria-busy={busy}
-          >
-            {busy ? "جارٍ التحديث..." : "تحديث كلمة المرور"}
-          </button>
-        </form>
-      </section>
       {message && (
         <p
-          className={messageKind === "error" ? "alert" : "account-success"}
+          className={messageKind === "error" ? "alert" : "toast"}
           role={messageKind === "error" ? "alert" : "status"}
         >
           {message}

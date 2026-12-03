@@ -18,8 +18,8 @@ import {
   LogOut,
   Menu,
   Plus,
+  Settings,
   ShieldCheck,
-  UserRound,
   X,
 } from "lucide-react";
 import DashboardPage from "./pages/dashboard";
@@ -162,10 +162,10 @@ export default function Workspace(props: Props) {
                   <a
                     className="sidebar-account-link"
                     href="/account"
-                    aria-label="حسابي"
-                    title="حسابي"
+                    aria-label="إعدادات الحساب"
+                    title="إعدادات الحساب"
                   >
-                    <UserRound size={18} aria-hidden="true" />
+                    <Settings size={18} aria-hidden="true" />
                   </a>
                   <LogoutForm>
                     <LogOut size={18} />

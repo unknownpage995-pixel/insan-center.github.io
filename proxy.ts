@@ -18,6 +18,28 @@ export async function proxy(req: NextRequest) {
     for (const [k, v] of Object.entries(security)) r.headers.set(k, v);
     return r;
   };
+  const pathname = req.nextUrl.pathname;
+  const isApiRequest = pathname.startsWith("/api/");
+  const isPublicPage = [
+    "/login",
+    "/forgot-password",
+    "/reset-password",
+    "/auth/recovery/callback",
+  ].includes(pathname);
+  const isPublicRequest =
+    isPublicPage ||
+    (pathname === "/api/csrf" && req.method === "GET") ||
+    (pathname === "/api/auth/forgot-password" && req.method === "POST") ||
+    (pathname === "/api/auth/recovery-password" && req.method === "POST") ||
+    pathname === "/auth/logout" ||
+    pathname.startsWith("/_next/") ||
+    pathname === "/favicon.ico" ||
+    pathname === "/sw.js" ||
+    pathname === "/site.webmanifest" ||
+    pathname.startsWith("/brand/") ||
+    pathname.startsWith("/fonts/");
+  const redirectToLogin = () =>
+    finish(NextResponse.redirect(new URL("/login", req.url), 302));
   if (
     req.method === "POST" &&
     (req.nextUrl.pathname.startsWith("/api/") ||
@@ -30,8 +52,17 @@ export async function proxy(req: NextRequest) {
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  )
+  ) {
+    if (!isPublicRequest && !isApiRequest) return redirectToLogin();
+    if (!isPublicRequest)
+      return finish(
+        NextResponse.json(
+          { error: "خدمة المصادقة غير متاحة." },
+          { status: 503 },
+        ),
+      );
     return finish(res);
+  }
   const client = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -76,6 +107,13 @@ export async function proxy(req: NextRequest) {
   const {
     data: { user },
   } = await client.auth.getUser();
+  if (!user && !isPublicRequest) {
+    if (isApiRequest || !["GET", "HEAD"].includes(req.method))
+      return finish(
+        NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 }),
+      );
+    return redirectToLogin();
+  }
   let profile: { role: string; active: boolean; must_change_password: boolean } | null = null;
   if (user) {
     const { data } = await client
@@ -85,10 +123,12 @@ export async function proxy(req: NextRequest) {
       .single();
     profile = data;
   }
-  const pathname = req.nextUrl.pathname;
   const passwordChangeAllowed =
     (pathname === "/account/password" && req.method === "GET") ||
     (pathname === "/api/account/password" && req.method === "POST") ||
+    (pathname === "/auth/recovery/callback" && req.method === "GET") ||
+    (pathname === "/reset-password" && req.method === "GET") ||
+    (pathname === "/api/auth/recovery-password" && req.method === "POST") ||
     (pathname === "/api/csrf" && req.method === "GET") ||
     pathname === "/auth/logout" ||
     pathname.startsWith("/_next/") ||

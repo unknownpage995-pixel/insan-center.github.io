@@ -26,12 +26,12 @@ export default async function AccountPage() {
   if (profile.must_change_password) redirect("/account/password");
 
   return (
-    <main className="account-page">
+    <main className="account-page" dir="rtl">
       <header className="account-header">
         <div>
           <span className="eyebrow">إدارة الحساب</span>
-          <h1>حسابي</h1>
-          <p>إدارة بيانات الدخول الشخصية بأمان.</p>
+          <h1>إعدادات الحساب والأمان</h1>
+          <p>حدّث كلمة المرور وراجع بيانات حسابك المسجل.</p>
         </div>
         <div className="account-header-actions">
           <a className="secondary" href="/">

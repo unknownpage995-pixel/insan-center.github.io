@@ -30,8 +30,18 @@ async function login(form: FormData) {
   if (limit.status === 429) redirect("/login?error=locked");
   if (!limit.ok) redirect("/login?error=config");
 
+  const lookupSecret = process.env.AUTH_EMAIL_LOOKUP_SECRET;
+  if (!lookupSecret || Buffer.byteLength(lookupSecret) < 32)
+    redirect("/login?error=config");
+  const { data: email, error: lookupError } = await client.rpc(
+    "lookup_auth_email_for_username",
+    { p_username: username, p_secret: lookupSecret },
+  );
+  if (lookupError) redirect("/login?error=config");
+  if (typeof email !== "string") redirect("/login?error=invalid");
+
   const { error } = await client.auth.signInWithPassword({
-    email: `${username}@idrak.internal`,
+    email,
     password,
   });
   if (error) redirect("/login?error=invalid");
@@ -108,7 +118,6 @@ export default async function Login({
               autoComplete="username"
               minLength={3}
               maxLength={30}
-              pattern="[a-z][a-z0-9.]{2,29}"
             />
           </label>
           <label>

@@ -5,11 +5,7 @@ import {
   isAccountContext,
   validatedBody,
 } from "@/lib/account-api";
-import {
-  internalEmail,
-  newPasswordSchema,
-  passwordIsUsername,
-} from "@/lib/account";
+import { newPasswordSchema, passwordIsUsername } from "@/lib/account";
 import { requireMutationProtection } from "@/lib/request-protection";
 
 const schema = z
@@ -34,6 +30,11 @@ export async function POST(req: NextRequest) {
       { error: "لم يُجهّز اسم المستخدم لهذا الحساب." },
       { status: 409 },
     );
+  if (!account.user.email)
+    return NextResponse.json(
+      { error: "تعذّر التحقق من بريد الحساب." },
+      { status: 409 },
+    );
 
   const parsed = await validatedBody(req, schema);
   if ("response" in parsed) return parsed.response;
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
     );
 
   const verified = await account.client.auth.signInWithPassword({
-    email: internalEmail(account.profile.username),
+    email: account.user.email,
     password: parsed.data.currentPassword,
   });
   if (verified.error)

@@ -24,7 +24,7 @@ async function as(id: string, fn: () => Promise<void>) {
 }
 before(async () => {
   await db.exec(
-    `create schema auth;create role authenticated;create role anon;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;
+    `create schema auth;create role authenticated;create role anon;create table auth.users(id uuid primary key,email text);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;
      create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;grant usage on schema storage to authenticated,anon;grant select,insert,update,delete on storage.objects to authenticated,anon;`,
   );
   for (const f of readdirSync("supabase/migrations")
@@ -32,7 +32,7 @@ before(async () => {
     .sort()) {
     if (f.startsWith("004"))
       await db.exec(
-        `insert into auth.users values('${admin}'),('${reception}'),('${former}');insert into profiles(id,full_name,role) values('${admin}','Test admin','admin'),('${reception}','Test reception','reception'),('${former}','Test former','specialist');`,
+        `insert into auth.users(id) values('${admin}'),('${reception}'),('${former}');insert into profiles(id,full_name,role) values('${admin}','Test admin','admin'),('${reception}','Test reception','reception'),('${former}','Test former','specialist');`,
       );
     await db.exec(readFileSync("supabase/migrations/" + f, "utf8"));
   }
@@ -186,7 +186,7 @@ test("DB cannot delete last active admin", async () => {
 test("DB permits disabling an admin when another active admin exists", async () => {
   const second = "10000000-0000-4000-8000-000000000004";
   await db.exec(
-    `insert into auth.users values('${second}');insert into profiles(id,full_name,role) values('${second}','Second admin','admin')`,
+    `insert into auth.users(id) values('${second}');insert into profiles(id,full_name,role) values('${second}','Second admin','admin')`,
   );
   await as(admin, async () => {
     await db.query("update profiles set active=false where id=$1", [second]);
@@ -322,6 +322,7 @@ test("008 refuses existing excess accounts without deleting them", async () => {
   await db.query("delete from auth.users where id=$1", [former]);
   await db.exec(readFileSync("supabase/migrations/008_enterprise.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/009_username_login.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/010_recovery_email_auth.sql", "utf8"));
 });
 
 test("009 enforces the lowercase username format and case-insensitive uniqueness", async () => {
@@ -460,5 +461,51 @@ test("username login limit resets after fifteen minutes and remains separate fro
       [ipKey],
     );
     assert.equal(r.rows[0].ok, i <= 5);
+  }
+});
+
+test("username-to-email lookup requires the server secret and returns only active staff Auth email", async () => {
+  const secret = "test-only-secret-that-is-long-enough-010";
+  await db.query(
+    "insert into auth_runtime_secrets(name,value) values('username_email_lookup',$1)",
+    [secret],
+  );
+  await db.query(
+    "update auth.users set email=case when id=$1 then 'admin@example.test' else 'reception@example.test' end where id in ($1,$2)",
+    [admin, reception],
+  );
+
+  await db.exec("set role anon");
+  try {
+    assert.equal(
+      (
+        await db.query<{ email: string }>(
+          "select lookup_auth_email_for_username('admin.test1',$1) as email",
+          [secret],
+        )
+      ).rows[0].email,
+      "admin@example.test",
+    );
+    await assert.rejects(
+      db.query(
+        "select lookup_auth_email_for_username('admin.test1',$1)",
+        ["wrong-secret"],
+      ),
+      { code: "42501" },
+    );
+    await assert.rejects(db.query("select * from auth_runtime_secrets"), {
+      code: "42501",
+    });
+    assert.equal(
+      (
+        await db.query<{ lookup_auth_email_for_username: string | null }>(
+          "select lookup_auth_email_for_username('unknown.user',$1)",
+          [secret],
+        )
+      ).rows[0].lookup_auth_email_for_username,
+      null,
+    );
+  } finally {
+    await db.exec("reset role");
   }
 });

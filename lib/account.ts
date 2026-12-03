@@ -16,7 +16,3 @@ export const newPasswordSchema = z
 export function passwordIsUsername(password: string, username: string) {
   return password.toLocaleLowerCase() === username.toLocaleLowerCase();
 }
-
-export function internalEmail(username: string) {
-  return `${username}@idrak.internal`;
-}

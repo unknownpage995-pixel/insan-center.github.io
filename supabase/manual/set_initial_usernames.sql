@@ -2,10 +2,39 @@
 -- Replace every placeholder before execution; do not invent or reuse names.
 -- Usernames must be 3-30 lowercase English letters, digits or dots, and must
 -- start with an English letter.
--- This transaction changes Auth emails to <username>@idrak.internal and
--- requires each account to set a new password at its next sign-in.
--- Check that Auth email-change confirmation is disabled before running.
+-- Auth users must already have verified, deliverable email addresses.
+-- This transaction sets usernames and requires password changes at next login.
+-- Do not put email addresses or passwords in this file.
 begin;
+
+do $$
+begin
+  if not exists (
+    select 1
+      from auth.users u
+      join public.profiles p on p.id = u.id
+      where u.id = 'REPLACE_ME'::uuid
+        and p.role = 'admin'
+        and u.email_confirmed_at is not null
+        and u.email is not null
+        and u.email not ilike '%@idrak.internal'
+  ) then
+    raise exception 'Admin profile must have a confirmed, deliverable Auth email';
+  end if;
+  if not exists (
+    select 1
+      from auth.users u
+      join public.profiles p on p.id = u.id
+      where u.id = 'REPLACE_ME'::uuid
+        and p.role = 'reception'
+        and u.email_confirmed_at is not null
+        and u.email is not null
+        and u.email not ilike '%@idrak.internal'
+  ) then
+    raise exception 'Reception profile must have a confirmed, deliverable Auth email';
+  end if;
+end
+$$;
 
 update public.profiles
 set username = 'REPLACE_ME',
@@ -13,28 +42,12 @@ set username = 'REPLACE_ME',
 where id = 'REPLACE_ME'::uuid
   and role = 'admin';
 
-update auth.users
-set email = 'REPLACE_ME@idrak.internal',
-    email_change = '',
-    email_change_token_new = '',
-    email_change_confirm_status = 0,
-    updated_at = now()
-where id = 'REPLACE_ME'::uuid;
-
 update public.profiles
 set username = 'REPLACE_ME',
     must_change_password = true
 where id = 'REPLACE_ME'::uuid
   and role = 'reception';
 
-update auth.users
-set email = 'REPLACE_ME@idrak.internal',
-    email_change = '',
-    email_change_token_new = '',
-    email_change_confirm_status = 0,
-    updated_at = now()
-where id = 'REPLACE_ME'::uuid;
-
--- Verify exactly one active profile per fixed role and that both usernames
--- match their Auth email local-parts before committing.
+-- Verify exactly one active profile per fixed role and that both Auth users
+-- retain verified, deliverable email addresses before committing.
 commit;
