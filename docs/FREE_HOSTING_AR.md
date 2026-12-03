@@ -30,25 +30,27 @@
 3. افتح **SQL Editor**.
 4. نفّذ `supabase/migrations/001_core.sql` كاملًا.
 5. بعد نجاحه نفّذ `supabase/migrations/002_center_identity.sql` كاملًا.
-6. نفّذ `supabase/migrations/003_critical_fixes.sql` بعد نجاح 002، ثم نفّذ 004_remove_specialist_role.sql ثم 005_security.sql ثم 006_pagination.sql ثم 007_financial_summary.sql ثم 008_enterprise.sql. إذا كانت القاعدة موجودة فلا تُعد تشغيل أي ترحيل مطبّق؛ نفّذ الترحيلات الناقصة فقط.
+6. نفّذ `supabase/migrations/003_critical_fixes.sql` بعد نجاح 002، ثم بالترتيب 004_remove_specialist_role.sql ثم 005_security.sql ثم 006_pagination.sql ثم 007_financial_summary.sql ثم 008_enterprise.sql ثم 009_username_login.sql. إذا كانت القاعدة موجودة فلا تُعد تشغيل أي ترحيل مطبّق؛ نفّذ الترحيلات الناقصة فقط.
 
 لا توجد بيانات أسر حقيقية أو أسعار افتراضية في ملفات الترحيل.
 
-## الخطوة ٣ — إنشاء حساب المدير
+## الخطوة ٣ — إنشاء حسابَي الدخول
 
-1. من **Authentication → Users → Add user** أنشئ حسابك ببريدك وكلمة مرور قوية.
-2. أكّد البريد حسب إعدادات المشروع، ثم انسخ معرّف المستخدم UUID.
-3. من SQL Editor نفّذ الآتي بعد استبدال المعرف بمعرّف حسابك الحقيقي:
+1. أبقِ التسجيل العام معطلًا، ثم من **Authentication → Users → Add user** أنشئ حساب المديرة وحساب الاستقبال فقط بكلمات مرور قوية وفريدة. استخدم بريدًا مؤقتًا صالحًا، وانسخ UUID لكل حساب. لا تُنشئ حسابًا ثالثًا.
+2. أضف صفًا لكل حساب إلى `public.profiles` من SQL Editor مع UUID الصحيح والاسم والدور المحدد:
 
 ```sql
 insert into public.profiles(id, full_name, role, active)
-values ('REPLACE_WITH_AUTH_USER_UUID'::uuid, 'مدير مركز إدراك', 'admin', true);
+values ('REPLACE_WITH_ADMIN_AUTH_UUID'::uuid, 'REPLACE_WITH_ADMIN_NAME', 'admin', true);
+
+insert into public.profiles(id, full_name, role, active)
+values ('REPLACE_WITH_RECEPTION_AUTH_UUID'::uuid, 'REPLACE_WITH_RECEPTION_NAME', 'reception', true);
 ```
 
-4. عطّل **التسجيل العام / Allow new users to sign up**. الدخول للموظفين فقط.
-5. لا تجعل دور المدير اعتمادًا على اسم أو بيانات يسجلها الزائر بنفسه.
+3. من **Authentication → Sign In / Providers → Email** عطّل **Confirm Email**، مع إبقاء التسجيل العام معطلًا. راجع `supabase/manual/set_initial_usernames.sql`، واستبدل كل `REPLACE_ME` باسمي المستخدمين اللذين اختارهما المركز وUUID الصحيح لكل دور، ثم شغّله مرة واحدة من SQL Editor الإداري.
+4. يضبط الملف البريد الداخلي `<username>@idrak.internal` ويفرض تغيير كلمة المرور عند أول دخول. لا تستخدم هذا البريد لاستعادة كلمة المرور ولا ترسل كلمة المرور في المحادثة أو المستودع. لا تجعل الدور مستمدًا من اسم أو بيانات يسجلها الزائر.
 
-لتجهيز حساب الاستقبال الوحيد مرة واحدة، أنشئ حساب Auth وصف profiles بالطريقة نفسها بدور `reception` فقط. يمنع 008 حسابًا ثالثًا؛ لا حسابات للأخصائيين أو الأهالي أو الأطفال. وبعدها يمكنك تعديل دوره أو تعطيله من النظام. الأخصائي سجل للجدولة دون حساب دخول.
+الدخول باسم المستخدم، لا بالبريد. حد المحاولات خمس محاولات للاسم خلال 15 دقيقة من أول محاولة، وخمس محاولات لكل IP في الدقيقة. صفحة **حسابي** تتيح لكل موظف تغيير اسم المستخدم وكلمة المرور؛ يلزم تغيير كلمة المرور الأولية قبل استخدام بقية النظام. يمنع 008 حسابًا ثالثًا؛ لا حسابات للأخصائيين أو الأهالي أو الأطفال. الأخصائي سجل للجدولة دون حساب دخول.
 
 ## الخطوة ٤ — نشر الفرع الذي يحتوي التطبيق
 
