@@ -24,7 +24,8 @@ async function as(id: string, fn: () => Promise<void>) {
 }
 before(async () => {
   await db.exec(
-    `create schema auth;create role authenticated;create role anon;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;`,
+    `create schema auth;create role authenticated;create role anon;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;
+     create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;grant usage on schema storage to authenticated,anon;grant select,insert,update,delete on storage.objects to authenticated,anon;`,
   );
   for (const f of readdirSync("supabase/migrations")
     .filter((f) => f < "008")
@@ -199,6 +200,8 @@ test("DB permits disabling an admin when another active admin exists", async () 
       false,
     );
   });
+  await db.query("delete from profiles where id=$1", [second]);
+  await db.query("delete from auth.users where id=$1", [second]);
 });
 test("DB rejects backdated payments without trusting API validation", async () =>
   as(admin, async () => {
@@ -314,4 +317,115 @@ test("008 refuses existing excess accounts without deleting them", async () => {
   );
   await db.exec("rollback");
   assert.ok((await db.query("select id from auth.users")).rows.length > 2);
+
+  await db.query("delete from profiles where id=$1", [former]);
+  await db.query("delete from auth.users where id=$1", [former]);
+  await db.exec(readFileSync("supabase/migrations/008_enterprise.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/009_username_login.sql", "utf8"));
+});
+
+test("009 enforces the lowercase username format and case-insensitive uniqueness", async () => {
+  for (const username of ["ab", "1abc", "Aabc", "a".repeat(31), "a b c"]) {
+    await assert.rejects(
+      db.query("update profiles set username=$1 where id=$2", [username, admin]),
+      { code: "23514" },
+    );
+  }
+  await db.query("update profiles set username='admin.test_1' where id=$1", [
+    admin,
+  ]);
+  await db.query("update profiles set username='reception_1' where id=$1", [
+    reception,
+  ]);
+  await assert.rejects(
+    db.query("update profiles set username='admin.test_1' where id=$1", [
+      reception,
+    ]),
+    { code: "23505" },
+  );
+  assert.equal(
+    (
+      await db.query<{ must_change_password: boolean }>(
+        "select must_change_password from profiles where id=$1",
+        [admin],
+      )
+    ).rows[0].must_change_password,
+    false,
+  );
+});
+
+test("change_own_username changes only the caller's username and not their fixed role", async () =>
+  as(reception, async () => {
+    await db.query("select change_own_username('desk.user_9')");
+    const ownProfile = (
+      await db.query<{ username: string; role: string }>(
+        "select username,role from profiles where id=$1",
+        [reception],
+      )
+    ).rows[0];
+    assert.deepEqual(ownProfile, { username: "desk.user_9", role: "reception" });
+    assert.equal((await db.query("select * from profiles")).rows.length, 1);
+    await assert.rejects(
+      db.query("select change_own_username($1)", ["a".repeat(31)]),
+      { code: "22023" },
+    );
+  }));
+
+test("reception cannot read or modify another profile; own password flag is isolated", async () => {
+  await db.query("update profiles set must_change_password=true where id=$1", [
+    admin,
+  ]);
+  await as(reception, async () => {
+    assert.equal((await db.query("select * from profiles")).rows.length, 1);
+    assert.equal(
+      (
+        await db.query(
+          "update profiles set username='stolen_name' where id=$1 returning id",
+          [admin],
+        )
+      ).rows.length,
+      0,
+    );
+    await db.query("update profiles set must_change_password=true where id=$1", [
+      reception,
+    ]);
+    await db.query("select mark_own_password_changed()");
+  });
+  const rows = (
+    await db.query<{ id: string; must_change_password: boolean }>(
+      "select id,must_change_password from profiles order by id",
+    )
+  ).rows;
+  assert.equal(rows.find((row) => row.id === admin)?.must_change_password, true);
+  assert.equal(
+    rows.find((row) => row.id === reception)?.must_change_password,
+    false,
+  );
+  assert.equal(
+    (
+      await db.query<{ username: string }>(
+        "select username from profiles where id=$1",
+        [admin],
+      )
+    ).rows[0].username,
+    "admin.test_1",
+  );
+  assert.equal(
+    (
+      await db.query<{ action: string }>(
+        "select action from audit_logs where actor_id=$1 and action='password_changed'",
+        [reception],
+      )
+    ).rows.length,
+    1,
+  );
+});
+
+test("username login rate key fits the existing five-attempt fixed one-minute window", async () => {
+  for (let i = 1; i <= 6; i++) {
+    const r = await db.query<{ ok: boolean }>(
+      "select consume_request_limit('login:'||repeat('b',64),5) as ok",
+    );
+    assert.equal(r.rows[0].ok, i <= 5);
+  }
 });

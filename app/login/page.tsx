@@ -1,22 +1,49 @@
 import { redirect } from "next/navigation";
 import { db, configured } from "@/lib/supabase";
+import { consumeLimit } from "@/lib/rate-limit";
+import { LoginSubmit, PasswordInput } from "./login-controls";
+
+const usernamePattern = /^[a-z][a-z0-9._-]{2,29}$/;
+
+async function login(form: FormData) {
+  "use server";
+  if (!configured()) redirect("/login?error=config");
+
+  const username = String(form.get("username") || "")
+    .trim()
+    .toLowerCase();
+  const password = String(form.get("password") || "");
+  if (!usernamePattern.test(username)) redirect("/login?error=invalid");
+
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(username),
+  );
+  const key =
+    "login:" +
+    Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+
+  const client = await db();
+  const limit = await consumeLimit(client, key, 5);
+  if (limit.status === 429) redirect("/login?error=locked");
+  if (!limit.ok) redirect("/login?error=config");
+
+  const { error } = await client.auth.signInWithPassword({
+    email: `${username}@idrak.internal`,
+    password,
+  });
+  if (error) redirect("/login?error=invalid");
+  redirect("/");
+}
+
 export default async function Login({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
   const p = await searchParams;
-  async function login(form: FormData) {
-    "use server";
-    if (!configured()) redirect("/login?error=config");
-    const c = await db();
-    const { error } = await c.auth.signInWithPassword({
-      email: String(form.get("email")),
-      password: String(form.get("password")),
-    });
-    if (error) redirect("/login?error=invalid");
-    redirect("/");
-  }
   return (
     <main className="login login-premium">
       <style>{`
@@ -55,33 +82,39 @@ export default async function Login({
           <h1>من الإدراك تبدأ الرحلة</h1>
         </section>
         <form action={login} className="login-form" aria-label="تسجيل الدخول">
-          {p.error && (
+          {p.error === "invalid" && (
             <div className="alert" role="alert">
-              تعذّر تسجيل الدخول. تحقق من البريد وكلمة المرور وحاول مجدداً.
+              اسم المستخدم أو كلمة المرور غير صحيحة
+            </div>
+          )}
+          {p.error === "locked" && (
+            <div className="alert" role="alert">
+              تم إيقاف محاولات الدخول مؤقتًا. انتظر دقيقة ثم حاول مجددًا.
+            </div>
+          )}
+          {p.error === "config" && (
+            <div className="alert" role="alert">
+              تعذّر التحقق من إعدادات الدخول. تواصل مع مسؤولة النظام.
             </div>
           )}
           <label>
-            البريد الإلكتروني
+            اسم المستخدم
             <input
               dir="ltr"
-              type="email"
-              name="email"
+              type="text"
+              name="username"
               required
               autoComplete="username"
+              minLength={3}
+              maxLength={30}
+              pattern="[a-z][a-z0-9._-]{2,29}"
             />
           </label>
           <label>
             كلمة المرور
-            <input
-              dir="ltr"
-              type="password"
-              name="password"
-              required
-              autoComplete="current-password"
-              minLength={8}
-            />
+            <PasswordInput />
           </label>
-          <button className="primary">تسجيل الدخول</button>
+          <LoginSubmit />
         </form>
       </div>
       <footer className="login-footer">

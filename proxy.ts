@@ -76,17 +76,43 @@ export async function proxy(req: NextRequest) {
   const {
     data: { user },
   } = await client.auth.getUser();
+  let profile: { role: string; active: boolean; must_change_password: boolean } | null = null;
+  if (user) {
+    const { data } = await client
+      .from("profiles")
+      .select("role,active,must_change_password")
+      .eq("id", user.id)
+      .single();
+    profile = data;
+  }
+  const pathname = req.nextUrl.pathname;
+  const passwordChangeAllowed =
+    (pathname === "/account/password" && req.method === "GET") ||
+    (pathname === "/api/account/password" && req.method === "POST") ||
+    (pathname === "/api/csrf" && req.method === "GET") ||
+    pathname === "/auth/logout" ||
+    pathname.startsWith("/_next/") ||
+    pathname === "/favicon.ico" ||
+    pathname.startsWith("/brand/") ||
+    pathname.startsWith("/fonts/");
+  if (user && profile?.must_change_password && !passwordChangeAllowed) {
+    if (pathname.startsWith("/api/"))
+      return finish(
+        NextResponse.json(
+          { error: "يلزم تغيير كلمة المرور قبل استخدام النظام." },
+          { status: 403 },
+        ),
+      );
+    return finish(
+      NextResponse.redirect(new URL("/account/password", req.url)),
+    );
+  }
   if (req.nextUrl.pathname.startsWith("/api/") && user) {
     const limit = await consumeLimit(client, "api:" + user.id, 60);
     if (!limit.ok) return finish(rateResponse(limit.status));
   }
   if (["/settings", "/reports", "/expenses"].includes(req.nextUrl.pathname)) {
     if (!user) return finish(NextResponse.redirect(new URL("/login", req.url)));
-    const { data: profile } = await client
-      .from("profiles")
-      .select("role,active")
-      .eq("id", user.id)
-      .single();
     if (!profile?.active || profile.role !== "admin")
       return finish(
         req.nextUrl.pathname === "/settings"
