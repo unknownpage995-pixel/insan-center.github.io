@@ -5,9 +5,10 @@ import { days, type Row } from "@/components/workspace-shared";
 import { csrfFetch } from "@/lib/client-request";
 import {
   Clock,
-  Heart,
   LoaderCircle,
+  MoreHorizontal,
   Plus,
+  Sparkles,
   Stethoscope,
   Trash2,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { useState } from "react";
 export default function CatalogPage() {
   const {
     setup,
+    loadError,
     page,
     search,
     setSearch,
@@ -28,6 +30,9 @@ export default function CatalogPage() {
     router,
   } = useWorkspaceContext();
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const records = data(page).filter((record) =>
+    (record.full_name || record.name).includes(search),
+  );
 
   async function archiveRecord(record: Row) {
     const recordName = record.full_name || record.name;
@@ -58,7 +63,7 @@ export default function CatalogPage() {
     const recordName = record.full_name || record.name;
     if (
       !window.confirm(
-        `هل أنت متأكد من الحذف النهائي؟ لا يمكن التراجع. (${recordName})`,
+        `سيؤدي حذف "${recordName}" إلى إزالة هذا السجل نهائيًا من قاعدة البيانات، ولا يمكن التراجع عن ذلك. وقد يُرفض الحذف إذا ارتبط السجل بمواعيد. هل تريد المتابعة؟`,
       )
     ) {
       return;
@@ -108,9 +113,7 @@ export default function CatalogPage() {
               count={data(page).length}
             />
             <div className="cards-grid">
-              {data(page)
-                .filter((s) => (s.full_name || s.name).includes(search))
-                .map((s) => (
+              {records.map((s) => (
                   <article className="record-card" key={s.id}>
                     <div className="record-top">
                       <span
@@ -119,7 +122,11 @@ export default function CatalogPage() {
                           (page === "services" ? "pink" : "blue")
                         }
                       >
-                        {page === "services" ? <Heart /> : <Stethoscope />}
+                        {page === "services" ? (
+                          <Sparkles aria-hidden="true" />
+                        ) : (
+                          <Stethoscope aria-hidden="true" />
+                        )}
                       </span>
                       <span
                         className={
@@ -130,7 +137,7 @@ export default function CatalogPage() {
                       </span>
                     </div>
                     <h3>{s.full_name || s.name}</h3>
-                    <p>
+                    <p className="record-description">
                       {s.specialty ||
                         s.description ||
                         "خدمة متخصصة لدعم رحلة صاحب الملف"}
@@ -142,7 +149,22 @@ export default function CatalogPage() {
                           {s.duration} دقيقة
                         </span>
                         <strong>
-                          {s.price === null ? "السعر غير محدد" : money(s.price)}
+                          {s.price === null ? (
+                            admin ? (
+                              <button
+                                className="price-add-link"
+                                onClick={() => open("services", s)}
+                              >
+                                أضف سعرًا
+                              </button>
+                            ) : (
+                              <span className="price-unset">
+                                السعر غير محدد
+                              </span>
+                            )
+                          ) : (
+                            money(s.price)
+                          )}
                         </strong>
                       </div>
                     ) : (
@@ -180,57 +202,87 @@ export default function CatalogPage() {
                             `تعديل ${page === "services" ? "الخدمة" : "الملف"}`
                           )}
                         </button>
-                        <button
-                          disabled={
-                            setup || !s.active || processingId !== null
-                          }
-                          title={
-                            setup
-                              ? "اربط Supabase لتفعيل الأرشفة"
-                              : !s.active
-                                ? "هذا السجل مؤرشف بالفعل"
-                                : "أرشفة السجل دون حذف بياناته"
-                          }
-                          className="danger full"
-                          onClick={() => void archiveRecord(s)}
-                        >
-                          {processingId === s.id ? (
-                            <>
-                              <LoaderCircle size={16} className="spinner" />
-                              جارٍ التنفيذ…
-                            </>
-                          ) : (
-                            "أرشفة"
-                          )}
-                        </button>
-                        <button
-                          disabled={setup || processingId !== null}
-                          title="حذف نهائي"
-                          aria-label={`حذف ${s.full_name || s.name} نهائياً`}
-                          className="hard-delete full"
-                          onClick={() => void deleteRecord(s)}
-                        >
-                          {processingId === s.id ? (
-                            <LoaderCircle size={17} className="spinner" />
-                          ) : (
-                            <Trash2 size={17} />
-                          )}
-                          حذف نهائي
-                        </button>
+                        <details className="catalog-menu">
+                          <summary
+                            aria-label={`خيارات ${s.full_name || s.name}`}
+                            title="خيارات إضافية"
+                          >
+                            <MoreHorizontal aria-hidden="true" />
+                          </summary>
+                          <div className="catalog-menu-items">
+                            <button
+                              type="button"
+                              disabled={
+                                setup || !s.active || processingId !== null
+                              }
+                              className="catalog-menu-item"
+                              onClick={() => void archiveRecord(s)}
+                            >
+                              {processingId === s.id ? (
+                                <LoaderCircle
+                                  size={16}
+                                  className="spinner"
+                                  aria-hidden="true"
+                                />
+                              ) : null}
+                              أرشفة
+                            </button>
+                            <button
+                              type="button"
+                              disabled={setup || processingId !== null}
+                              className="catalog-menu-item"
+                              aria-label={`حذف ${s.full_name || s.name} نهائيًا`}
+                              onClick={() => void deleteRecord(s)}
+                            >
+                              {processingId === s.id ? (
+                                <LoaderCircle
+                                  size={16}
+                                  className="spinner"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Trash2 size={16} aria-hidden="true" />
+                              )}
+                              حذف نهائي
+                            </button>
+                          </div>
+                        </details>
                       </div>
                     )}
                   </article>
                 ))}
             </div>
-            {!data(page).length && (
+            {!loadError && !records.length && (
               <Empty
                 icon={Stethoscope}
                 title={
-                  page === "specialists"
-                    ? "فريق الرعاية يبدأ من هنا"
-                    : "أضف خدمات المركز"
+                  search
+                    ? "لا توجد نتائج مطابقة"
+                    : page === "specialists"
+                      ? "فريق الرعاية يبدأ من هنا"
+                      : "أضف خدمات المركز"
                 }
-                text="إدارة منظمة للخدمات والفريق وأوقات العمل."
+                text={
+                  search
+                    ? "غيّري عبارة البحث أو امسحيها لعرض جميع السجلات."
+                    : "إدارة منظمة للخدمات والفريق وأوقات العمل."
+                }
+                action={
+                  search
+                    ? () => setSearch("")
+                    : admin
+                      ? () => open(page)
+                      : undefined
+                }
+                label={
+                  page === "specialists"
+                    ? search
+                      ? "مسح البحث"
+                      : "إضافة أخصائي"
+                    : search
+                      ? "مسح البحث"
+                      : "إضافة خدمة"
+                }
               />
             )}
           </section>

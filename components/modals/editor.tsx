@@ -10,6 +10,7 @@ import {
 } from "@/components/workspace-shared";
 import { prepareLogo } from "@/lib/logo";
 import { Check, Clock, LoaderCircle, X } from "lucide-react";
+import { useEffect } from "react";
 import FocusDialog from "./focus-dialog";
 export default function EditorPage() {
   const {
@@ -18,6 +19,7 @@ export default function EditorPage() {
     setModal,
     form,
     setForm,
+    initialForm,
     busy,
     setBusy,
     error,
@@ -36,10 +38,33 @@ export default function EditorPage() {
     save,
     appointmentName,
   } = useWorkspaceContext();
+  const dirty =
+    Boolean(modal) && JSON.stringify(form) !== JSON.stringify(initialForm);
+  function closeEditor() {
+    if (busy) return;
+    if (
+      dirty &&
+      !window.confirm(
+        "لديك تغييرات غير محفوظة. هل تريدين مغادرة النموذج وفقدانها؟",
+      )
+    ) {
+      return;
+    }
+    setModal(null);
+  }
+  useEffect(() => {
+    if (!dirty) return;
+    function warnBeforeLeave(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", warnBeforeLeave);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeave);
+  }, [dirty]);
   return (
     <>
       {modal && (
-        <FocusDialog busy={busy} onClose={() => setModal(null)}>
+        <FocusDialog busy={busy} onClose={closeEditor}>
           <div className="modal-heading">
             <div>
               <span className="eyebrow">إدارة المركز</span>
@@ -67,7 +92,7 @@ export default function EditorPage() {
               aria-label="إغلاق"
               className="icon-button"
               disabled={busy}
-              onClick={() => setModal(null)}
+              onClick={closeEditor}
             >
               <X />
             </button>
@@ -81,11 +106,37 @@ export default function EditorPage() {
             )}
             {modal.entity==='appointments'&&!admin&&form.service_id&&find('services',form.service_id)?.price===null&&<p className="form-note">هذه الخدمة بلا سعر معتمد. تواصلي مع المديرة لتحديد السعر قبل الحجز.</p>}
             <div className="form-grid">
-              {(fields[modal.entity] || []).map(([key, label, type]) => (
-                <label
-                  key={key}
-                  className={type === "textarea" ? "span-two" : ""}
-                >
+              {(fields[modal.entity] || []).map(([key, label, type]) => {
+                const required =
+                  type !== "optional" &&
+                  type !== "email" &&
+                  type !== "date" &&
+                  type !== "checkbox" &&
+                  type !== "profile" &&
+                  ![
+                    "requested_service_id",
+                    "responsible_specialist_id",
+                  ].includes(key);
+                const value = form[key];
+                const fieldError =
+                  required && (value === undefined || value === "")
+                    ? "هذا الحقل مطلوب."
+                    : type === "number" &&
+                        value !== undefined &&
+                        value !== "" &&
+                        (!Number.isFinite(Number(value)) || Number(value) < 0)
+                      ? "أدخلي رقمًا يساوي صفرًا أو أكبر."
+                      : type === "email" &&
+                          value &&
+                          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value))
+                        ? "أدخلي بريدًا إلكترونيًا صحيحًا."
+                        : "";
+                const errorId = `field-error-${key}`;
+                return (
+                  <label
+                    key={key}
+                    className={type === "textarea" ? "span-two" : ""}
+                  >
                   {label}
                   {type === "checkbox" ? (
                     <input aria-label={label}
@@ -97,6 +148,8 @@ export default function EditorPage() {
                     />
                   ) : type === "gender" ? (
                     <select aria-label={label}
+                      aria-invalid={Boolean(fieldError)}
+                      aria-describedby={fieldError ? errorId : undefined}
                       value={form[key] || "unspecified"}
                       onChange={(e) =>
                         setForm({ ...form, [key]: e.target.value })
@@ -119,6 +172,8 @@ export default function EditorPage() {
                       "beneficiary_type",
                     ].includes(type || "") ? (
                     <select aria-label={label}
+                      aria-invalid={Boolean(fieldError)}
+                      aria-describedby={fieldError ? errorId : undefined}
                       required={
                         type !== "profile" &&
                         ![
@@ -195,6 +250,8 @@ export default function EditorPage() {
                     </select>
                   ) : type === "textarea" ? (
                     <textarea aria-label={label}
+                      aria-invalid={Boolean(fieldError)}
+                      aria-describedby={fieldError ? errorId : undefined}
                       rows={3}
                       value={form[key] ?? ""}
                       onChange={(e) =>
@@ -203,6 +260,8 @@ export default function EditorPage() {
                     />
                   ) : (
                     <input aria-label={label}
+                      aria-invalid={Boolean(fieldError)}
+                      aria-describedby={fieldError ? errorId : undefined}
                       readOnly={key === "fee" && !admin}
                       required={
                         !["optional", "email", "date"].includes(type || "")
@@ -217,8 +276,14 @@ export default function EditorPage() {
                       }
                     />
                   )}
-                </label>
-              ))}
+                  {fieldError && (
+                    <small id={errorId} className="field-error">
+                      {fieldError}
+                    </small>
+                  )}
+                  </label>
+                );
+              })}
               {modal.entity === "appointments" && modal.row && (
                 <>
                   <label>
@@ -355,7 +420,7 @@ export default function EditorPage() {
                 type="button"
                 className="secondary"
                 disabled={busy}
-                onClick={() => setModal(null)}
+                onClick={closeEditor}
               >
                 إلغاء
               </button>

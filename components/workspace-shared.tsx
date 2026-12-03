@@ -2,6 +2,8 @@
 import {
   CalendarDays,
   ChartNoAxesCombined,
+  CreditCard,
+  Coins,
   FileText,
   Heart,
   LayoutDashboard,
@@ -9,8 +11,13 @@ import {
   Settings,
   Stethoscope,
   Users,
-  Wallet,
+  type LucideIcon,
 } from "lucide-react";
+import {
+  formatDate,
+  formatDateKey,
+  formatTime,
+} from "@/lib/format";
 export type Row = Record<string, any>;
 export type Props = {
   initial: Record<string, Row[]>;
@@ -22,19 +29,40 @@ export type Props = {
   paymentPage?: number;
   paymentCount?: number;
 };
-export const nav = [
-  ["dashboard", "نظرة عامة", LayoutDashboard],
-  ["appointments", "المواعيد", CalendarDays],
-  ["patients", "الأطفال والأهالي", Users],
-  ["specialists", "الأخصائيون", Stethoscope],
-  ["services", "الخدمات والبرامج", Heart],
-  ["payments", "الإدارة المالية", Wallet],
-  ["expenses", "المصروفات", Wallet],
-  ["reports", "التقارير والإحصائيات", ChartNoAxesCombined],
-  ["emails", "البريد الجماعي", Mail],
-  ["settings", "إعدادات المركز", Settings],
-  ["help", "كيف أستخدم النظام؟", FileText],
-] as const;
+type NavItem = readonly [id: string, label: string, icon: LucideIcon];
+type NavGroup = { label: string; items: readonly NavItem[] };
+export const navGroups: readonly NavGroup[] = [
+  {
+    label: "المتابعة اليومية",
+    items: [
+      ["dashboard", "نظرة عامة", LayoutDashboard],
+      ["appointments", "المواعيد", CalendarDays],
+    ],
+  },
+  {
+    label: "الملفات والخدمات",
+    items: [
+      ["patients", "الأطفال والأهالي", Users],
+      ["specialists", "الأخصائيون", Stethoscope],
+      ["services", "الخدمات والبرامج", Heart],
+    ],
+  },
+  {
+    label: "الإدارة",
+    items: [
+      ["payments", "الإدارة المالية", CreditCard],
+      ["expenses", "المصروفات", Coins],
+      ["reports", "التقارير والإحصائيات", ChartNoAxesCombined],
+      ["emails", "البريد الجماعي", Mail],
+      ["settings", "إعدادات المركز", Settings],
+    ],
+  },
+  {
+    label: "المساعدة",
+    items: [["help", "كيف أستخدم النظام؟", FileText]],
+  },
+];
+export const nav = navGroups.flatMap((group) => group.items);
 export const statusLabels: Row = {
   scheduled: "مجدول",
   confirmed: "مؤكد",
@@ -133,23 +161,6 @@ export const days = [
   "الجمعة",
   "السبت",
 ];
-export const localDate = (d: Date | string) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Gaza",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(d));
-export const time = (d: string) =>
-  new Date(d).toLocaleTimeString("ar-PS", {
-    timeZone: "Asia/Gaza",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-export const dateLabel = (d: Date | string) =>
-  new Date(d).toLocaleDateString("ar-PS", {
-    timeZone: "Asia/Gaza",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+export const localDate = formatDateKey;
+export const time = formatTime;
+export const dateLabel = formatDate;

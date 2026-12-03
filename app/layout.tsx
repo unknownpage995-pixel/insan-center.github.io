@@ -4,8 +4,8 @@ import './globals.css';
 import { headers } from "next/headers";
 
 const tajawal = Tajawal({
-  subsets: ["arabic"],
-  weight: ["400", "500", "700", "800"],
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "700"],
   display: "swap",
   variable: "--font-tajawal",
 });

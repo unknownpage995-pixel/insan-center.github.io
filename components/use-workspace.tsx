@@ -16,6 +16,7 @@ import {
 import { buildAppointmentIndexes } from "@/lib/appointment-index";
 import { csrfFetch } from "@/lib/client-request";
 import { balance } from "@/lib/domain";
+import { formatMoney } from "@/lib/format";
 import { CalendarDays, ChevronLeft, Wallet } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
@@ -53,6 +54,7 @@ export function useWorkspace({
     null,
   );
   const [form, setForm] = useState<Row>({});
+  const [initialForm, setInitialForm] = useState<Row>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
@@ -75,12 +77,7 @@ export function useWorkspace({
   const admin = role === "admin";
   const today = localDate(new Date());
   const currency = data("center_settings")[0]?.currency || "ILS";
-  const money = (n: number | string) =>
-    new Intl.NumberFormat("ar-PS", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(Number(n));
+  const money = (n: number | string) => formatMoney(n, currency);
   const center = data("center_settings")[0] || CENTER;
   const centerName = center?.name || "مركز إدراك للتعليم والتمكين";
   const find = (table: string, id: string) =>
@@ -131,24 +128,24 @@ export function useWorkspace({
       return;
     }
     setError("");
-    setForm(
-      row
-        ? {
-            ...row,
-            starts_at: row.starts_at ? toInput(row.starts_at) : undefined,
-          }
-        : {
-            idempotency_key: crypto.randomUUID(),
-            duration: 45,
-            preferred_duration: 45,
-            beneficiary_type: "child",
-            method: "cash",
-            day_of_week: 0,
-            timezone: "Asia/Gaza",
-            currency: "ILS",
-            tagline: "من الإدراك تبدأ الرحلة",
-          },
-    );
+    const nextForm = row
+      ? {
+          ...row,
+          starts_at: row.starts_at ? toInput(row.starts_at) : undefined,
+        }
+      : {
+          idempotency_key: crypto.randomUUID(),
+          duration: 45,
+          preferred_duration: 45,
+          beneficiary_type: "child",
+          method: "cash",
+          day_of_week: 0,
+          timezone: "Asia/Gaza",
+          currency: "ILS",
+          tagline: "من الإدراك تبدأ الرحلة",
+        };
+    setForm(nextForm);
+    setInitialForm(nextForm);
     setModal({ entity, row });
   }
   function toInput(value: string) {
@@ -591,6 +588,7 @@ export function useWorkspace({
     setModal,
     form,
     setForm,
+    initialForm,
     busy,
     setBusy,
     error,

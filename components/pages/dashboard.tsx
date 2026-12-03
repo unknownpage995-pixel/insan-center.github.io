@@ -24,6 +24,7 @@ Stethoscope,
 Users,
 Wallet
 } from "lucide-react";
+import { formatNumber } from "@/lib/format";
 export default function DashboardPage() {
   const {
     setup,
@@ -56,21 +57,23 @@ export default function DashboardPage() {
           {admin && (
             <section className="getting-started">
               <div>
-                <strong>ابدأ بخطوات بسيطة</strong>
-                <small>رتّب خدماتك وفريقك، ثم أضف أول ملف واحجز الجلسة.</small>
+                <strong>تهيئة المركز</strong>
+                <small>
+                  ابدئي بالخدمات والفريق، ثم أضيفي أول ملف ونظّمي الموعد.
+                </small>
               </div>
               <div className="start-steps">
                 {[
                   {
                     id: "services",
-                    label: "١. الخدمات والأسعار",
+                    label: `${formatNumber(1)}. الخدمات والأسعار`,
                     done: data("services").some(
                       (s) => s.active && s.price !== null,
                     ),
                   },
                   {
                     id: "specialists",
-                    label: "٢. الفريق والدوام",
+                    label: `${formatNumber(2)}. الفريق والدوام`,
                     done: data("specialists").some(
                       (s) =>
                         s.active &&
@@ -81,12 +84,12 @@ export default function DashboardPage() {
                   },
                   {
                     id: "patients",
-                    label: "٣. الأطفال والأهالي",
+                    label: `${formatNumber(3)}. الأطفال والأهالي`,
                     done: patients.length > 0,
                   },
                   {
                     id: "appointments",
-                    label: "٤. أول موعد",
+                    label: `${formatNumber(4)}. أول موعد`,
                     done: appointments.length > 0,
                   },
                 ].map((step) => (
@@ -115,7 +118,7 @@ export default function DashboardPage() {
               <span className="green-dot" /> ملخص أداء المركز
             </span>
             <small>
-              تحديث مباشر من سجلات المركز <Activity size={13} />
+              مؤشرات اليوم والشهر <Activity size={13} />
             </small>
           </div>
           <div className="stats-grid">
@@ -166,7 +169,7 @@ export default function DashboardPage() {
                   <p>متابعة الجلسات خلال الأيام السبعة الأخيرة</p>
                 </div>
                 <span className="subtle-select">
-                  آخر ٧ أيام <ChevronLeft size={13} />
+                  آخر {formatNumber(7)} أيام <ChevronLeft size={13} />
                 </span>
               </div>
               <div className="chart-legend">
@@ -181,11 +184,11 @@ export default function DashboardPage() {
               </div>
               <div className="bar-chart">
                 <div className="chart-grid">
-                  <span>١٠٠٪</span>
-                  <span>٧٥٪</span>
-                  <span>٥٠٪</span>
-                  <span>٢٥٪</span>
-                  <span>٠</span>
+                  <span>{formatNumber(100)}٪</span>
+                  <span>{formatNumber(75)}٪</span>
+                  <span>{formatNumber(50)}٪</span>
+                  <span>{formatNumber(25)}٪</span>
+                  <span>{formatNumber(0)}</span>
                 </div>
                 {Array.from({ length: 7 }, (_, i) => {
                   const d = new Date();
@@ -292,7 +295,7 @@ export default function DashboardPage() {
                       ],
                       [
                         "patients",
-                        "صاحب الملفون",
+                        "ملفات المستفيدين",
                         "متابعة الملفات",
                         Users,
                         "pink",

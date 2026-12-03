@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/primitives";
 import { db, configured } from "@/lib/supabase";
 import Workspace from "@/components/workspace";
 import LogoutForm from "@/components/logout-form";
@@ -195,7 +196,13 @@ export default async function Page({
     if (error) appointmentError = true;
   }
   return (
-    <Suspense fallback={<p role="status">جارٍ تحميل مساحة العمل…</p>}>
+    <Suspense
+      fallback={
+        <main className="content">
+          <Skeleton label="جارٍ تحميل مساحة العمل" />
+        </main>
+      }
+    >
       <Workspace
         key={month + paymentPage + section}
         initialPage={section}

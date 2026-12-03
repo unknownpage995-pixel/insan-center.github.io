@@ -1,5 +1,6 @@
 "use client";
 import FocusDialog from "./focus-dialog";
+import { formatDateTime, formatMoney } from "@/lib/format";
 type Receipt = {
   id: string;
   receipt_no?: number | string;
@@ -41,18 +42,13 @@ export default function ReceiptDialog({
           <dd>{receipt.patient}</dd>
           <dt>المبلغ</dt>
           <dd>
-            {new Intl.NumberFormat("ar-PS", {
-              style: "currency",
-              currency,
-            }).format(Number(receipt.amount))}
+            {formatMoney(receipt.amount, currency)}
           </dd>
           <dt>الطريقة</dt>
           <dd>{receipt.method}</dd>
           <dt>تاريخ التحصيل — فلسطين</dt>
           <dd>
-            {new Date(receipt.created_at).toLocaleString("ar-PS", {
-              timeZone: "Asia/Gaza",
-            })}
+            {formatDateTime(receipt.created_at)}
           </dd>
         </dl>
         <p>

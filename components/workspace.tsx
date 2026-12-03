@@ -2,7 +2,7 @@
 import LogoutForm from "@/components/logout-form";
 import {
   dateLabel,
-  nav,
+  navGroups,
   statusLabels,
   time,
   type Props,
@@ -19,49 +19,23 @@ import {
   Menu,
   Plus,
   ShieldCheck,
+  UserRound,
   X,
 } from "lucide-react";
-const ExpensesPage = dynamic(() => import("./pages/expenses"), { loading: SectionLoading });
 import DashboardPage from "./pages/dashboard";
-import dynamic from "next/dynamic";
-const ReceiptDialog = dynamic(() => import("./modals/receipt"), { loading: SectionLoading });
+import ExpensesPage from "./pages/expenses";
+import ReceiptDialog from "./modals/receipt";
+import PatientsPage from "@/components/pages/patients";
+import AppointmentsPage from "@/components/pages/appointments";
+import CatalogPage from "@/components/pages/catalog";
+import PaymentsPage from "@/components/pages/payments";
+import ReportsPage from "@/components/pages/reports";
+import EmailsPage from "@/components/pages/emails";
+import HelpPage from "@/components/pages/help";
+import SettingsPage from "@/components/pages/settings";
+import EditorPage from "@/components/modals/editor";
 import { useWorkspace } from "./use-workspace";
 import { WorkspaceContext } from "./workspace-context";
-function SectionLoading() {
-  return (
-    <p role="status" aria-live="polite">
-      جارٍ تحميل القسم…
-    </p>
-  );
-}
-
-const PatientsPage = dynamic(() => import("@/components/pages/patients"), {
-  loading: SectionLoading,
-});
-const AppointmentsPage = dynamic(
-  () => import("@/components/pages/appointments"),
-);
-const CatalogPage = dynamic(() => import("@/components/pages/catalog"), {
-  loading: SectionLoading,
-});
-const PaymentsPage = dynamic(() => import("@/components/pages/payments"), {
-  loading: SectionLoading,
-});
-const ReportsPage = dynamic(() => import("@/components/pages/reports"), {
-  loading: SectionLoading,
-});
-const EmailsPage = dynamic(() => import("@/components/pages/emails"), {
-  loading: SectionLoading,
-});
-const HelpPage = dynamic(() => import("@/components/pages/help"), {
-  loading: SectionLoading,
-});
-const SettingsPage = dynamic(() => import("@/components/pages/settings"), {
-  loading: SectionLoading,
-});
-const EditorPage = dynamic(() => import("@/components/modals/editor"), {
-  loading: SectionLoading,
-});
 export default function Workspace(props: Props) {
   const value = useWorkspace(props);
   const {
@@ -98,6 +72,7 @@ export default function Workspace(props: Props) {
     appointmentName,
     attention,
     pageTitle,
+    router,
   } = value;
   const roleLabel = statusLabels[role];
   const profileName =
@@ -130,30 +105,37 @@ export default function Workspace(props: Props) {
               <strong className="brand-center-name">{centerName}</strong>
             </div>
           </a>
-          <nav>
-            {nav
-              .filter(
+          <nav aria-label="القائمة الرئيسية">
+            {navGroups.map((group) => {
+              const items = group.items.filter(
                 ([id]) =>
                   !(
                     role === "reception" &&
                     ["reports", "settings", "expenses"].includes(id)
                   ) &&
                   !(id === "emails" && role !== "admin"),
-              )
-              .map(([id, label, Icon]) => (
-                <button
-                  key={id}
-                  className={page === id ? "active" : ""}
-                  onClick={() => navigate(id)}
-                >
-                  <Icon size={20} />
-                  <span>{label}</span>
-                  {id === "appointments" && daily.length > 0 && (
-                    <b>{daily.length}</b>
-                  )}
-                  {page === id && <span className="active-dot" />}
-                </button>
-              ))}
+              );
+              if (!items.length) return null;
+              return (
+                <div className="nav-group" key={group.label}>
+                  <span className="nav-label">{group.label}</span>
+                  {items.map(([id, label, Icon]) => (
+                    <button
+                      key={id}
+                      className={page === id ? "active" : ""}
+                      onClick={() => navigate(id)}
+                    >
+                      <Icon size={20} aria-hidden="true" />
+                      <span>{label}</span>
+                      {id === "appointments" && daily.length > 0 && (
+                        <b>{daily.length}</b>
+                      )}
+                      {page === id && <span className="active-dot" />}
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
           </nav>
           <div className="sidebar-bottom">
             <div className="staff">
@@ -176,9 +158,19 @@ export default function Workspace(props: Props) {
                 </small>
               </div>
               {!setup && (
-                <LogoutForm>
-                  <LogOut size={18} />
-                </LogoutForm>
+                <>
+                  <a
+                    className="sidebar-account-link"
+                    href="/account"
+                    aria-label="حسابي"
+                    title="حسابي"
+                  >
+                    <UserRound size={18} aria-hidden="true" />
+                  </a>
+                  <LogoutForm>
+                    <LogOut size={18} />
+                  </LogoutForm>
+                </>
               )}
             </div>
           </div>
@@ -225,6 +217,7 @@ export default function Workspace(props: Props) {
                 <button
                   className="icon-button"
                   onClick={() => setNotifications(false)}
+                  aria-label="إغلاق التنبيهات"
                 >
                   <X size={17} />
                 </button>
@@ -270,21 +263,31 @@ export default function Workspace(props: Props) {
               <div className="setup-banner">
                 <ShieldCheck size={19} />
                 <span>
-                  <strong>المركز قيد الإعداد</strong> — تواصلي مع مسؤولة المركز
-                  لتفعيل الدخول والحفظ.
+                  <strong>النظام غير مهيأ للحفظ بعد.</strong> تواصلي مع مسؤولة
+                  المركز لإكمال التفعيل.
                 </span>
                 <a href="/login">
                   تسجيل الدخول <ArrowLeft size={14} />
                 </a>
               </div>
             )}
-            {loadError && (
-              <div className="alert">
-                تعذّر تحميل بعض البيانات. تحقق من تطبيق الترحيل وصلاحيات الحساب؛
-                قد تكون الإحصائيات غير مكتملة.
+            {loadError && page !== "dashboard" && (
+              <div className="alert" role="alert">
+                <span>تعذّر تحميل بعض بيانات المركز. أعد المحاولة.</span>
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => router.refresh()}
+                >
+                  إعادة المحاولة
+                </button>
               </div>
             )}
-            <div className="page-heading">
+            <div
+              className={
+                "page-heading" + (page === "dashboard" ? " dashboard-hero" : "")
+              }
+            >
               <div>
                 {page !== "dashboard" && (
                   <button
@@ -307,9 +310,9 @@ export default function Workspace(props: Props) {
                 <h1 className={page === "dashboard" ? "welcome-title" : undefined}>
                   {page === "dashboard"
                     ? role === "admin"
-                      ? "أهلاً بكِ يا مديرة المركز سهاد"
+                      ? "مرحبًا بكِ يا مديرة المركز"
                       : role === "reception"
-                        ? "أهلاً بكِ، عزيزتي"
+                        ? "مرحبًا بكِ"
                         : "أهلاً بك في إدراك"
                     : pageTitle}
                 </h1>
@@ -373,6 +376,18 @@ export default function Workspace(props: Props) {
                   </button>
                 )}
               </div>
+              {page === "dashboard" && loadError && (
+                <div className="hero-data-alert" role="alert">
+                  <span>تعذّر تحميل بعض بيانات المركز. أعد المحاولة.</span>
+                  <button
+                    type="button"
+                    onClick={() => router.refresh()}
+                    aria-label="إعادة تحميل بيانات المركز"
+                  >
+                    إعادة المحاولة
+                  </button>
+                </div>
+              )}
             </div>
             {page === "dashboard" && <DashboardPage />}
 
@@ -407,8 +422,13 @@ export default function Workspace(props: Props) {
           >
             <Check size={18} />
             {toast}
-            <button className="icon-button" onClick={() => setToast("")}>
-              <X size={15} />
+            <button
+              className="icon-button"
+              onClick={() => setToast("")}
+              aria-label="إغلاق الإشعار"
+              title="إغلاق الإشعار"
+            >
+              <X size={15} aria-hidden="true" />
             </button>
           </div>
         )}

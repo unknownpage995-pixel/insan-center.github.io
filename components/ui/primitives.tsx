@@ -2,6 +2,7 @@
 import { Plus,Search } from "lucide-react";
 import { useContext } from "react";
 import { WorkspaceContext } from "../workspace-context";
+import { formatNumber } from "@/lib/format";
 export function Stat({
   title,
   value,
@@ -26,7 +27,7 @@ export function Stat({
         </span>
       </div>
       <div className="stat-value">
-        {typeof value === "number" ? value.toLocaleString("ar-PS") : value}
+        {typeof value === "number" ? formatNumber(value) : value}
         <span>{hint}</span>
       </div>
       <div className="stat-detail">
@@ -34,6 +35,25 @@ export function Stat({
         {detail}
       </div>
     </section>
+  );
+}
+export function Skeleton({ label = "جارٍ تحميل المحتوى" }: { label?: string }) {
+  return (
+    <div className="skeleton-page" role="status" aria-label={label}>
+      <span className="visually-hidden">{label}</span>
+      <div className="skeleton-heading" aria-hidden="true" />
+      <div className="skeleton-stats" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className="skeleton-panel" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+    </div>
   );
 }
 export function Empty({

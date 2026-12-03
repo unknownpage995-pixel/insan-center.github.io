@@ -1,3 +1,5 @@
+import { formatDate, formatTime } from "@/lib/format";
+
 export const DEFAULT_REMINDER =
   "مرحبًا {{name}}، نذكّركم بموعدكم لدى {{center}} بتاريخ {{date}} الساعة {{time}}. للاستفسار: {{phone}}. من الإدراك تبدأ الرحلة";
 export function renderTemplate(body: string, values: Record<string, string>) {
@@ -30,14 +32,8 @@ export function reminderValues(
 ) {
   return {
     name: patient.guardian_name || "أهلًا بكم",
-    date: new Date(appointment.starts_at).toLocaleDateString("ar-PS", {
-      timeZone: "Asia/Gaza",
-    }),
-    time: new Date(appointment.starts_at).toLocaleTimeString("ar-PS", {
-      timeZone: "Asia/Gaza",
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
+    date: formatDate(appointment.starts_at),
+    time: formatTime(appointment.starts_at),
     center: center.name || "مركز إدراك",
     phone: center.phone || "",
   };
