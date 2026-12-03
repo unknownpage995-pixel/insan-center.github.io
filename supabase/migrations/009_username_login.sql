@@ -63,6 +63,9 @@ begin
   if not found then
     raise exception using errcode = '42501', message = 'Profile not found';
   end if;
+
+  insert into public.audit_logs(actor_id, action, entity, record_id)
+    values (auth.uid(), 'username_changed', 'profiles', auth.uid());
 end
 $$;
 

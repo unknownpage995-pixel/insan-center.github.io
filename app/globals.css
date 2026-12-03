@@ -4144,3 +4144,178 @@ button,
     object-fit: contain !important;
     margin-left: 10px;
 }
+
+.sidebar-account-link {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: var(--text);
+    background: #f4f8fb;
+}
+
+.account-page {
+    width: min(100% - 32px, 900px);
+    margin-inline: auto;
+    padding-block: 36px;
+}
+
+.account-header,
+.account-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.account-header {
+    margin-bottom: 24px;
+}
+
+.account-header h1 {
+    margin-bottom: 4px;
+}
+
+.account-header p {
+    margin-bottom: 0;
+}
+
+.account-header-actions {
+    flex-wrap: wrap;
+}
+
+.account-header-actions form {
+    margin: 0;
+}
+
+.account-settings {
+    display: grid;
+    gap: 20px;
+}
+
+.account-panel {
+    padding: 24px;
+}
+
+.account-panel > p {
+    margin-bottom: 18px;
+}
+
+.account-panel form {
+    display: grid;
+    gap: 16px;
+}
+
+.account-field {
+    display: grid;
+    gap: 7px;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.account-field input {
+    width: 100%;
+    min-height: 48px;
+}
+
+.account-field small {
+    color: var(--muted);
+    font-weight: 400;
+    line-height: 1.7;
+}
+
+.account-password-input,
+.password-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.account-password-input input,
+.password-input input {
+    width: 100%;
+    padding-inline-end: 82px;
+}
+
+.account-password-toggle,
+.password-visibility {
+    position: absolute;
+    inset-inline-end: 7px;
+    min-width: 64px;
+    min-height: 40px;
+    border-radius: 7px;
+    color: var(--text);
+    background: #f1f5f8;
+}
+
+.password-strength {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.password-strength-meter {
+    height: 7px;
+    flex: 1;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e5ebf0;
+}
+
+.password-strength-meter span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--blue);
+    transition: width .18s ease;
+}
+
+.password-requirements {
+    margin: -8px 0 0;
+    padding-inline-start: 20px;
+    color: var(--muted);
+    line-height: 1.9;
+}
+
+.password-requirements .valid {
+    color: #286b56;
+}
+
+.field-error {
+    color: #9c2c48;
+}
+
+.account-success {
+    margin: 0;
+    padding: 12px 15px;
+    border: 1px solid #cde8dc;
+    border-radius: 8px;
+    background: #eff8f3;
+    color: #286b56;
+}
+
+@media(max-width:600px) {
+    .account-page {
+        width: min(100% - 24px, 900px);
+        padding-block: 20px;
+    }
+
+    .account-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .account-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .account-panel {
+        padding: 18px;
+    }
+}
