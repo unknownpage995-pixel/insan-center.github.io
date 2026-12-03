@@ -20,6 +20,13 @@ import { formatMoney } from "@/lib/format";
 import { CalendarDays, ChevronLeft, Wallet } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
+
+function redirectToLoginOnUnauthorized(response: Response) {
+  if (response.status !== 401) return false;
+  window.location.href = "/login";
+  return true;
+}
+
 export function useWorkspace({
   initial,
   profile,
@@ -160,6 +167,7 @@ export function useWorkspace({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+    if (redirectToLoginOnUnauthorized(res)) return;
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || "تعذّر تنفيذ العملية");
     if (entity === "payments" && result.data) {
@@ -440,6 +448,7 @@ export function useWorkspace({
         "/api/report-payments?month=" + reportMonth,
         { cache: "no-store", credentials: "same-origin" },
       );
+      if (redirectToLoginOnUnauthorized(response)) return;
       const report = await response.json();
       if (!response.ok) throw new Error("Report unavailable");
       const reportPayments: Row[] = report.data;

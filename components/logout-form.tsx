@@ -12,12 +12,15 @@ export default function LogoutForm({ children, title = 'تسجيل الخروج'
     setError('');
     try {
       const response = await csrfFetch('/auth/logout', { method: 'POST' });
+      if (response.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
       if (!response.ok) {
         const body = await response.json();
         throw new Error(body.error || 'تعذّر تسجيل الخروج. أعد المحاولة.');
       }
-      // The protected endpoint has cleared the session before redirecting.
-      window.location.assign('/login');
+      window.location.href = '/login';
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'تعذّر الاتصال. أعد المحاولة.');
       setBusy(false);
