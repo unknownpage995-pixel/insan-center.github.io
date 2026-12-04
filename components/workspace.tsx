@@ -1,5 +1,7 @@
 "use client";
+import Image from "next/image";
 import LogoutForm from "@/components/logout-form";
+import { PageHeader } from "@/components/ui/primitives";
 import {
   dateLabel,
   navGroups,
@@ -13,15 +15,18 @@ import {
   CalendarDays,
   Check,
   ChevronLeft,
+  ChevronRight,
   Download,
   Heart,
   LogOut,
   Menu,
   Plus,
+  Search,
   Settings,
   ShieldCheck,
   X,
 } from "lucide-react";
+import { useState } from "react";
 import DashboardPage from "./pages/dashboard";
 import ExpensesPage from "./pages/expenses";
 import ReceiptDialog from "./modals/receipt";
@@ -38,6 +43,8 @@ import { useWorkspace } from "./use-workspace";
 import { WorkspaceContext } from "./workspace-context";
 export default function Workspace(props: Props) {
   const value = useWorkspace(props);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [globalSearch, setGlobalSearch] = useState("");
   const {
     profile,
     setup,
@@ -89,22 +96,161 @@ export default function Workspace(props: Props) {
         : role === "reception"
           ? "فريق الاستقبال"
           : "فريق مركز إدراك";
+  const globalQuery = globalSearch.trim().toLocaleLowerCase("ar");
+  const globalResults = globalQuery
+    ? [
+        ...patients
+          .filter((patient) =>
+            String(patient.full_name || "")
+              .toLocaleLowerCase("ar")
+              .includes(globalQuery),
+          )
+          .map((patient) => ({
+            id: String(patient.id),
+            page: "patients",
+            label: String(patient.full_name),
+            detail: "ملف مستفيد",
+          })),
+        ...appointments
+          .filter((appointment) =>
+            appointmentName(appointment)
+              .toLocaleLowerCase("ar")
+              .includes(globalQuery),
+          )
+          .map((appointment) => ({
+            id: String(appointment.id),
+            page: "appointments",
+            label: appointmentName(appointment),
+            detail: dateLabel(appointment.starts_at),
+          })),
+        ...data("specialists")
+          .filter((specialist) =>
+            String(specialist.full_name || specialist.name || "")
+              .toLocaleLowerCase("ar")
+              .includes(globalQuery),
+          )
+          .map((specialist) => ({
+            id: String(specialist.id),
+            page: "specialists",
+            label: String(specialist.full_name || specialist.name),
+            detail: "أخصائي",
+          })),
+        ...data("services")
+          .filter((service) =>
+            String(service.name || "")
+              .toLocaleLowerCase("ar")
+              .includes(globalQuery),
+          )
+          .map((service) => ({
+            id: String(service.id),
+            page: "services",
+            label: String(service.name),
+            detail: "خدمة",
+          })),
+      ].slice(0, 6)
+    : [];
+  const headingActions = (
+    <div className="heading-actions">
+      {page !== "dashboard" && (
+        <button
+          className="secondary"
+          onClick={() => navigate("dashboard")}
+          style={{
+            marginBottom: "15px",
+            padding: "6px 12px",
+            fontSize: "14px",
+          }}
+        >
+          ← العودة للرئيسية
+        </button>
+      )}
+      {page === "dashboard" && admin && (
+        <button className="secondary" onClick={() => navigate("reports")}>
+          <Download size={16} /> التقارير
+        </button>
+      )}
+      {canManage &&
+        ["dashboard", "appointments", "patients", "payments"].includes(page) && (
+          <button
+            disabled={setup}
+            title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
+            className="primary"
+            onClick={() =>
+              open(
+                page === "patients"
+                  ? "patients"
+                  : page === "payments"
+                    ? "payments"
+                    : "appointments",
+              )
+            }
+          >
+            <Plus size={18} />
+            {page === "patients"
+              ? "إضافة ملف"
+              : page === "payments"
+                ? "تسجيل دفعة"
+                : "حجز موعد جديد"}
+          </button>
+        )}
+      {admin && ["services", "specialists"].includes(page) && (
+        <button
+          disabled={setup}
+          title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
+          className="primary"
+          onClick={() => open(page)}
+        >
+          <Plus size={18} />
+          إضافة {page === "services" ? "خدمة" : "أخصائي"}
+        </button>
+      )}
+    </div>
+  );
   return (
     <WorkspaceContext.Provider value={value}>
-      <div className="app-shell" aria-busy={value.refreshing}>
-        <aside className={"sidebar " + (mobile ? "open" : "")}>
+      <div
+        className={"app-shell" + (sidebarCollapsed ? " sidebar-collapsed" : "")}
+        aria-busy={value.refreshing}
+      >
+        <aside
+          className={"sidebar " + (mobile ? "open" : "")}
+          aria-label="القائمة الجانبية"
+        >
           <a className="brand" href="/">
-            <img
-              className="brand-image"
-              src={center?.logo_url || "/brand/idrak-symbol.webp"}
-              alt="شعار مركز إدراك"
-              width={68}
-              height={68}
+            <Image
+              className="brand-image brand-image-full"
+              src="/brand/idrak-logo.webp"
+              alt="الشعار الكامل لمركز إدراك للتعليم والتمكين"
+              width={720}
+              height={720}
+              preload
+              sizes="56px"
             />
-            <div>
-              <strong className="brand-center-name">{centerName}</strong>
-            </div>
+            <Image
+              className="brand-image brand-image-symbol"
+              src="/brand/idrak-symbol.webp"
+              alt="رمز مركز إدراك"
+              width={148}
+              height={160}
+            />
           </a>
+          <button
+            type="button"
+            className="sidebar-collapse icon-button"
+            onClick={() => setSidebarCollapsed((current) => !current)}
+            aria-label={
+              sidebarCollapsed
+                ? "توسيع القائمة الجانبية"
+                : "طي القائمة الجانبية"
+            }
+            title={sidebarCollapsed ? "توسيع القائمة" : "طي القائمة"}
+          >
+            {sidebarCollapsed ? (
+              <ChevronLeft size={18} aria-hidden="true" />
+            ) : (
+              <ChevronRight size={18} aria-hidden="true" />
+            )}
+          </button>
           <nav aria-label="القائمة الرئيسية">
             {navGroups.map((group) => {
               const items = group.items.filter(
@@ -123,6 +269,8 @@ export default function Workspace(props: Props) {
                     <button
                       key={id}
                       className={page === id ? "active" : ""}
+                      aria-current={page === id ? "page" : undefined}
+                      title={sidebarCollapsed ? label : undefined}
                       onClick={() => navigate(id)}
                     >
                       <Icon size={20} aria-hidden="true" />
@@ -140,18 +288,15 @@ export default function Workspace(props: Props) {
           <div className="sidebar-bottom">
             <div className="staff">
               <div className="avatar blue center-avatar">
-                <img
+                <Image
                   src="/brand/idrak-symbol.webp"
-                  alt="Logo"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                    padding: "2px",
-                  }}
+                  alt="رمز مركز إدراك"
+                  width={148}
+                  height={160}
+                  unoptimized
                 />
               </div>
-              <div>
+              <div className="staff-copy">
                 <strong>{staffName}</strong>
                 <small>
                   {setup ? "بانتظار إعداد النظام" : statusLabels[role]}
@@ -168,14 +313,21 @@ export default function Workspace(props: Props) {
                     <Settings size={18} aria-hidden="true" />
                   </a>
                   <LogoutForm>
-                    <LogOut size={18} />
+                    <LogOut size={18} aria-hidden="true" />
                   </LogoutForm>
                 </>
               )}
             </div>
           </div>
         </aside>
-        {mobile && <div className="overlay" onClick={() => setMobile(false)} />}
+        {mobile && (
+          <button
+            type="button"
+            className="overlay"
+            onClick={() => setMobile(false)}
+            aria-label="إغلاق القائمة الجانبية"
+          />
+        )}
         <div className="main-shell">
           <header className="topbar">
             <div className="breadcrumb">
@@ -183,14 +335,69 @@ export default function Workspace(props: Props) {
                 className="mobile-menu icon-button"
                 onClick={() => setMobile(!mobile)}
                 aria-label="القائمة"
+                aria-expanded={mobile}
               >
                 <Menu />
               </button>
+              <Image
+                className="mobile-brand-mark"
+                src="/brand/idrak-symbol.webp"
+                alt="رمز مركز إدراك"
+                width={148}
+                height={160}
+              />
               <span>{centerName}</span>
               <ChevronLeft size={14} />
               <strong>{pageTitle}</strong>
             </div>
             <div className="header-tools">
+              <div className="topbar-search-wrap">
+                <label className="topbar-search">
+                  <Search size={17} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={globalSearch}
+                    onChange={(event) => setGlobalSearch(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setGlobalSearch("");
+                    }}
+                    placeholder="بحث عام..."
+                    aria-label="بحث عام في الملفات والمواعيد والخدمات"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={Boolean(globalQuery)}
+                    aria-controls="global-search-results"
+                  />
+                </label>
+                {globalQuery && (
+                  <div
+                    className="global-search-results"
+                    id="global-search-results"
+                    role="listbox"
+                    aria-label="نتائج البحث"
+                  >
+                    {globalResults.length ? (
+                      globalResults.map((result) => (
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected="false"
+                          key={result.page + result.id}
+                          onClick={() => {
+                            navigate(result.page);
+                            setGlobalSearch("");
+                          }}
+                        >
+                          <span>{result.label}</span>
+                          <small>{result.detail}</small>
+                        </button>
+                      ))
+                    ) : (
+                      <p role="status">لا توجد نتائج مطابقة.</p>
+                    )}
+                  </div>
+                )}
+              </div>
               <span className="today">
                 <CalendarDays size={16} />
                 {dateLabel(new Date())}
@@ -207,7 +414,31 @@ export default function Workspace(props: Props) {
                 <Bell size={20} />
                 {attention.length > 0 && <i />}
               </button>
-              <span className="avatar blue small-avatar" aria-hidden="true" />
+              {!setup && (
+                <details className="user-menu">
+                  <summary aria-label="قائمة المستخدم">
+                    <span className="avatar blue small-avatar" aria-hidden="true">
+                      {staffName.slice(0, 1)}
+                    </span>
+                    <span className="user-menu-name">{staffName}</span>
+                    <ChevronLeft size={15} aria-hidden="true" />
+                  </summary>
+                  <div className="user-menu-panel">
+                    <div className="user-menu-identity">
+                      <strong>{staffName}</strong>
+                      <small>{statusLabels[role]}</small>
+                    </div>
+                    <a href="/account">
+                      <Settings size={17} aria-hidden="true" />
+                      حسابي
+                    </a>
+                    <LogoutForm title="تسجيل الخروج">
+                      <LogOut size={17} aria-hidden="true" />
+                      <span>تسجيل الخروج</span>
+                    </LogoutForm>
+                  </div>
+                </details>
+              )}
             </div>
           </header>
           {notifications && (
@@ -283,99 +514,36 @@ export default function Workspace(props: Props) {
                 </button>
               </div>
             )}
-            <div
+            <PageHeader
               className={
                 "page-heading" + (page === "dashboard" ? " dashboard-hero" : "")
               }
+              eyebrow={
+                page === "dashboard"
+                  ? "رعاية باهتمام، وإدارة بثقة"
+                  : centerName
+              }
+              title={
+                page === "dashboard"
+                  ? role === "admin"
+                    ? "مرحبًا بكِ يا مديرة المركز"
+                    : role === "reception"
+                      ? "مرحبًا بكِ"
+                      : "أهلاً بك في إدراك"
+                  : pageTitle
+              }
+              titleClassName={page === "dashboard" ? "welcome-title" : ""}
+              description={
+                page === "dashboard"
+                  ? "إليك نظرة على يومك في المركز. لنصنع معًا فرقًا جديدًا."
+                  : page === "appointments"
+                    ? "كل جلسة هي خطوة للأمام. نظّم مواعيدك من مكان واحد."
+                    : page === "patients"
+                      ? "ملفات مترابطة، ومتابعة أكثر اهتمامًا لكل ملف."
+                      : "مساحة منظمة لمتابعة العمل والعناية بالتفاصيل."
+              }
+              actions={headingActions}
             >
-              <div>
-                {page !== "dashboard" && (
-                  <button
-                    className="secondary"
-                    onClick={() => navigate("dashboard")}
-                    style={{
-                      marginBottom: "15px",
-                      padding: "6px 12px",
-                      fontSize: "12px",
-                    }}
-                  >
-                    ← العودة للرئيسية
-                  </button>
-                )}
-                <span className="eyebrow">
-                  {page === "dashboard"
-                    ? "رعاية باهتمام، وإدارة بثقة"
-                    : centerName}
-                </span>
-                <h1 className={page === "dashboard" ? "welcome-title" : undefined}>
-                  {page === "dashboard"
-                    ? role === "admin"
-                      ? "مرحبًا بكِ يا مديرة المركز"
-                      : role === "reception"
-                        ? "مرحبًا بكِ"
-                        : "أهلاً بك في إدراك"
-                    : pageTitle}
-                </h1>
-                <p>
-                  {page === "dashboard"
-                    ? "إليك نظرة على يومك في المركز. لنصنع معًا فرقًا جديدًا."
-                    : page === "appointments"
-                      ? "كل جلسة هي خطوة للأمام. نظّم مواعيدك من مكان واحد."
-                      : page === "patients"
-                        ? "ملفات مترابطة، ومتابعة أكثر اهتمامًا لكل ملف."
-                        : "مساحة منظمة لمتابعة العمل والعناية بالتفاصيل."}
-                </p>
-              </div>
-              <div className="heading-actions">
-                {page === "dashboard" && admin && (
-                  <button
-                    className="secondary"
-                    onClick={() => navigate("reports")}
-                  >
-                    <Download size={16} /> التقارير
-                  </button>
-                )}
-                {canManage &&
-                  [
-                    "dashboard",
-                    "appointments",
-                    "patients",
-                    "payments",
-                  ].includes(page) && (
-                    <button
-                      disabled={setup}
-                      title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
-                      className="primary"
-                      onClick={() =>
-                        open(
-                          page === "patients"
-                            ? "patients"
-                            : page === "payments"
-                              ? "payments"
-                              : "appointments",
-                        )
-                      }
-                    >
-                      <Plus size={18} />
-                      {page === "patients"
-                        ? "إضافة ملف"
-                        : page === "payments"
-                          ? "تسجيل دفعة"
-                          : "حجز موعد جديد"}
-                    </button>
-                  )}
-                {admin && ["services", "specialists"].includes(page) && (
-                  <button
-                    disabled={setup}
-                    title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
-                    className="primary"
-                    onClick={() => open(page)}
-                  >
-                    <Plus size={18} />
-                    إضافة {page === "services" ? "خدمة" : "أخصائي"}
-                  </button>
-                )}
-              </div>
               {page === "dashboard" && loadError && (
                 <div className="hero-data-alert" role="alert">
                   <span>تعذّر تحميل بعض بيانات المركز. أعد المحاولة.</span>
@@ -388,7 +556,7 @@ export default function Workspace(props: Props) {
                   </button>
                 </div>
               )}
-            </div>
+            </PageHeader>
             {page === "dashboard" && <DashboardPage />}
 
             {page === "patients" && <PatientsPage />}

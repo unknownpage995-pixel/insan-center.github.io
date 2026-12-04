@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
 import { csrfFetch } from '@/lib/client-request';
 
@@ -57,12 +58,14 @@ export default function Login() {
   return (
     <main className="login">
       <div className="login-brand">
-        <img
+        <Image
           className="login-official-logo"
           src="/brand/idrak-logo.webp"
           alt="مركز إدراك للتعليم والتمكين — من الإدراك تبدأ الرحلة"
-          width={300}
-          height={300}
+          width={720}
+          height={720}
+          preload
+          sizes="(max-width: 760px) 76vw, 360px"
         />
         <h1>
           نرافق الطفل والأسرة،
@@ -86,6 +89,7 @@ export default function Login() {
           اسم المستخدم
           <input
             dir="ltr"
+            type="text"
             name="username"
             required
             autoComplete="username"

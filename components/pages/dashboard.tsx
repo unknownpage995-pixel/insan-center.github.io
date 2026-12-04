@@ -129,6 +129,15 @@ export default function DashboardPage() {
               color="blue"
               detail={`${daily.filter((a) => ["scheduled", "confirmed"].includes(a.status)).length} مواعيد بانتظار الجلسة`}
               hint="هذا اليوم"
+              empty={
+                daily.length
+                  ? undefined
+                  : {
+                      message: "لا توجد مواعيد لهذا اليوم بعد",
+                      actionLabel: "حجز موعد",
+                      onAction: () => open("appointments"),
+                    }
+              }
             />
             <Stat
               title="إجمالي الملفات"
@@ -137,6 +146,15 @@ export default function DashboardPage() {
               color="pink"
               detail="ملفات نشطة مسجلة في المركز"
               hint="ملف نشط"
+              empty={
+                patients.some((patient) => patient.active)
+                  ? undefined
+                  : {
+                      message: "لا توجد ملفات نشطة بعد",
+                      actionLabel: "إضافة ملف",
+                      onAction: () => open("patients"),
+                    }
+              }
             />
             <Stat
               title="الجلسات المكتملة"
@@ -145,6 +163,15 @@ export default function DashboardPage() {
               color="green"
               detail={`${daily.filter((a) => a.attendance === "absent").length} حالات غياب اليوم`}
               hint="هذا اليوم"
+              empty={
+                daily.some((appointment) => appointment.status === "completed")
+                  ? undefined
+                  : {
+                      message: "لم تُسجّل جلسات مكتملة اليوم",
+                      actionLabel: "عرض المواعيد",
+                      onAction: () => navigate("appointments"),
+                    }
+              }
             />
             <Stat
               title={canManage ? "تحصيلات اليوم" : "الأخصائيون النشطون"}
@@ -159,6 +186,15 @@ export default function DashboardPage() {
                 canManage ? "دفعات مسجلة ومؤكدة" : "فريق الرعاية والتمكين"
               }
               hint={canManage ? "التحصيل المالي" : "فريق المركز"}
+              empty={
+                canManage && dailyRevenue === 0
+                  ? {
+                      message: "لا توجد تحصيلات مسجلة اليوم",
+                      actionLabel: "تسجيل دفعة",
+                      onAction: () => open("payments"),
+                    }
+                  : undefined
+              }
             />
           </div>
           <div className="dashboard-columns">
@@ -172,76 +208,94 @@ export default function DashboardPage() {
                   آخر {formatNumber(7)} أيام <ChevronLeft size={13} />
                 </span>
               </div>
-              <div className="chart-legend">
-                <span>
-                  <i className="legend-blue" />
-                  جميع المواعيد
-                </span>
-                <span>
-                  <i className="legend-pink" />
-                  الجلسات المكتملة
-                </span>
-              </div>
-              <div className="bar-chart">
-                <div className="chart-grid">
-                  <span>{formatNumber(100)}٪</span>
-                  <span>{formatNumber(75)}٪</span>
-                  <span>{formatNumber(50)}٪</span>
-                  <span>{formatNumber(25)}٪</span>
-                  <span>{formatNumber(0)}</span>
-                </div>
-                {Array.from({ length: 7 }, (_, i) => {
-                  const d = new Date();
-                  d.setDate(d.getDate() - 6 + i);
-                  const day = localDate(d);
-                  const count = appointments.filter(
-                    (a) => localDate(a.starts_at) === day,
-                  ).length;
-                  const complete = appointments.filter(
-                    (a) =>
-                      localDate(a.starts_at) === day &&
-                      a.status === "completed",
-                  ).length;
-                  const max = Math.max(
-                    1,
-                    ...Array.from({ length: 7 }, (_, j) => {
-                      const v = new Date();
-                      v.setDate(v.getDate() - j);
-                      return appointments.filter(
-                        (a) => localDate(a.starts_at) === localDate(v),
-                      ).length;
-                    }),
-                  );
-                  return (
-                    <div
-                      className={"bar-group " + (i === 6 ? "current" : "")}
-                      key={i}
-                    >
-                      <div
-                        className="bar-columns"
-                        title={`${count} موعد، ${complete} مكتمل`}
-                      >
-                        <div style={{ height: `${(count / max) * 100}%` }} />
-                        <div style={{ height: `${(complete / max) * 100}%` }} />
-                      </div>
-                      <span>{days[new Date(day + "T12:00:00").getDay()]}</span>
+              {appointments.length ? (
+                <>
+                  <div className="chart-legend">
+                    <span>
+                      <i className="legend-blue" />
+                      جميع المواعيد
+                    </span>
+                    <span>
+                      <i className="legend-pink" />
+                      الجلسات المكتملة
+                    </span>
+                  </div>
+                  <div className="bar-chart">
+                    <div className="chart-grid">
+                      <span>{formatNumber(100)}٪</span>
+                      <span>{formatNumber(75)}٪</span>
+                      <span>{formatNumber(50)}٪</span>
+                      <span>{formatNumber(25)}٪</span>
+                      <span>{formatNumber(0)}</span>
                     </div>
-                  );
-                })}
-              </div>
-              <div className="chart-footer">
-                <span>
-                  <Activity size={15} /> أرقام حقيقية، رؤية أوضح
-                </span>
-                <strong>
-                  {
-                    appointments.filter((a) =>
-                      localDate(a.starts_at).startsWith(today.slice(0, 7)),
-                    ).length
-                  }{" "}
-                  <small>موعد هذا الشهر</small>
-                </strong>
-              </div>
+                    {Array.from({ length: 7 }, (_, i) => {
+                      const d = new Date();
+                      d.setDate(d.getDate() - 6 + i);
+                      const day = localDate(d);
+                      const count = appointments.filter(
+                        (a) => localDate(a.starts_at) === day,
+                      ).length;
+                      const complete = appointments.filter(
+                        (a) =>
+                          localDate(a.starts_at) === day &&
+                          a.status === "completed",
+                      ).length;
+                      const max = Math.max(
+                        1,
+                        ...Array.from({ length: 7 }, (_, j) => {
+                          const v = new Date();
+                          v.setDate(v.getDate() - j);
+                          return appointments.filter(
+                            (a) => localDate(a.starts_at) === localDate(v),
+                          ).length;
+                        }),
+                      );
+                      return (
+                        <div
+                          className={"bar-group " + (i === 6 ? "current" : "")}
+                          key={i}
+                        >
+                          <div
+                            className="bar-columns"
+                            title={`${count} موعد، ${complete} مكتمل`}
+                          >
+                            <div style={{ height: `${(count / max) * 100}%` }} />
+                            <div
+                              style={{ height: `${(complete / max) * 100}%` }}
+                            />
+                          </div>
+                          <span>{days[new Date(day + "T12:00:00").getDay()]}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="chart-footer">
+                    <span>
+                      <Activity size={15} /> أرقام حقيقية، رؤية أوضح
+                    </span>
+                    <strong>
+                      {
+                        appointments.filter((a) =>
+                          localDate(a.starts_at).startsWith(today.slice(0, 7)),
+                        ).length
+                      }{" "}
+                      <small>موعد هذا الشهر</small>
+                    </strong>
+                  </div>
+                </>
+              ) : (
+                <div className="chart-empty">
+                  <span className="chart-empty-icon">
+                    <CalendarDays size={23} aria-hidden="true" />
+                  </span>
+                  <strong>سيظهر نشاط المواعيد هنا</strong>
+                  <p>أضيفي أول موعد لتبدئي بمتابعة الجلسات خلال الأسبوع.</p>
+                  <button type="button" onClick={() => open("appointments")}>
+                    <CalendarDays size={16} aria-hidden="true" />
+                    حجز أول موعد
+                  </button>
+                </div>
+              )}
             </section>
             <section className="panel quick-panel">
               <div className="panel-title">

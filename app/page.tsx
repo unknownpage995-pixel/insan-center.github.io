@@ -9,16 +9,19 @@ import { parseMonth, parsePage, monthBounds, pageRange } from "@/lib/pagination"
 export const dynamic = "force-dynamic";
 
 export default async function Page({
+  section,
   searchParams = Promise.resolve({}),
 }: {
+  section?: string;
   searchParams?: Promise<any>;
 }) {
   const query = await searchParams;
   const month = parseMonth(query.month);
   const paymentPage = parsePage(query.paymentsPage);
+  const initialPage = section ?? "dashboard";
 
   if (!configured()) {
-    return <Workspace initial={{}} profile={null} setup initialPage="dashboard" month={month} paymentPage={paymentPage} />;
+    return <Workspace initial={{}} profile={null} setup initialPage={initialPage} month={month} paymentPage={paymentPage} />;
   }
 
   const c = await db();
@@ -60,7 +63,7 @@ export default async function Page({
     <Suspense fallback={<main className="content"><Skeleton label="جارٍ التحميل..." /></main>}>
       <Workspace
         key={month + paymentPage}
-        initialPage="dashboard"
+        initialPage={initialPage}
         profile={safeProfile}
         initial={initial}
         month={month}
