@@ -28,7 +28,7 @@ function redirectToLoginOnUnauthorized(response: Response) {
 }
 
 export function useWorkspace({
-  initial,
+  initial = {},
   profile,
   setup = false,
   loadError = false,
@@ -78,7 +78,8 @@ export function useWorkspace({
   );
   const [reportMonth, setReportMonth] = useState(month);
   const [notifications, setNotifications] = useState(false);
-  const data = (key: string) => initial[key] || [];
+  const data = (key: string) =>
+    initial && initial[key] ? initial[key] : [];
   const role = profile?.role || "admin";
   const canManage = true;
   const admin = role === "admin";

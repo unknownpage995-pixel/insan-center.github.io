@@ -20,7 +20,7 @@ import {
 } from "@/lib/format";
 export type Row = Record<string, any>;
 export type Props = {
-  initial: Record<string, Row[]>;
+  initial?: Record<string, Row[]>;
   profile: Row | null;
   setup?: boolean;
   loadError?: boolean;

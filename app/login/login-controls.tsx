@@ -1,28 +1,27 @@
 "use client";
-
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
+import { Eye, EyeOff } from "lucide-react";
 
-export function PasswordInput() {
-  const [visible, setVisible] = useState(false);
+export function PasswordInput({ name }: { name: string }) {
+  const [show, setShow] = useState(false);
   return (
-    <div className="password-input">
+    <div className="password-field" style={{ position: "relative", width: "100%" }}>
       <input
         dir="ltr"
-        type={visible ? "text" : "password"}
-        name="password"
+        type={show ? "text" : "password"}
+        name={name}
         required
         autoComplete="current-password"
-        minLength={8}
+        style={{ width: "100%", paddingLeft: "45px" }}
       />
       <button
-        className="password-visibility"
         type="button"
-        aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-        aria-pressed={visible}
-        onClick={() => setVisible((value) => !value)}
+        onClick={() => setShow(!show)}
+        aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+        style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#64748b" }}
       >
-        {visible ? "إخفاء" : "إظهار"}
+        {show ? <EyeOff size={18} /> : <Eye size={18} />}
       </button>
     </div>
   );
@@ -31,8 +30,8 @@ export function PasswordInput() {
 export function LoginSubmit() {
   const { pending } = useFormStatus();
   return (
-    <button className="primary" type="submit" disabled={pending} aria-busy={pending}>
-      {pending ? "جارٍ التحقق..." : "تسجيل الدخول"}
+    <button type="submit" className="primary" disabled={pending}>
+      {pending ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
     </button>
   );
 }
