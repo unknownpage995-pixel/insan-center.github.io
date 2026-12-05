@@ -1,13 +1,29 @@
 "use client";
 import PatientFiles from "../patient-files";
-import { Empty, Toolbar } from "@/components/ui/primitives";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Skeleton,
+  Table,
+  Toolbar,
+} from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
 import { dateLabel, time, type Row } from "@/components/workspace-shared";
+import { formatNumber } from "@/lib/format";
 import { whatsappLink } from "@/lib/messages";
-import { ArrowLeft, ChevronLeft, MessageCircle, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronLeft,
+  MessageCircle,
+  Users,
+} from "lucide-react";
+import { useState } from "react";
 export default function PatientsPage() {
   const {
     setup,
+    refreshing,
     find,
     profile,
     page,
@@ -29,6 +45,30 @@ export default function PatientsPage() {
     appointmentTable,
     paymentTable,
   } = useWorkspaceContext();
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [beneficiaryFilter, setBeneficiaryFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+  const filteredPatients = patients.filter((patient) => {
+    const matchesSearch = [
+      patient.full_name,
+      patient.phone,
+      patient.guardian_name,
+    ].some((value) => value?.includes(search));
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "active" ? patient.active : !patient.active);
+    const matchesBeneficiary =
+      beneficiaryFilter === "all" ||
+      patient.beneficiary_type === beneficiaryFilter;
+    return matchesSearch && matchesStatus && matchesBeneficiary;
+  });
+  const pageCount = Math.max(1, Math.ceil(filteredPatients.length / pageSize));
+  const visiblePage = Math.min(currentPage, pageCount);
+  const visiblePatients = filteredPatients.slice(
+    (visiblePage - 1) * pageSize,
+    visiblePage * pageSize,
+  );
   const patientAppointments = selected
     ? appointments
         .filter(
@@ -226,20 +266,59 @@ export default function PatientsPage() {
             )}
           </>
         ) : (
-          <section className="panel">
+          <Card className="panel">
             <Toolbar
               search={search}
-              setSearch={setSearch}
+              setSearch={(value) => {
+                setCurrentPage(1);
+                setSearch(value);
+              }}
               placeholder="ابحث باسم صاحب الملف أو رقم الهاتف..."
-              count={patients.length}
+              count={filteredPatients.length}
             />
-            {patients.filter((p) =>
-              [p.full_name, p.phone, p.guardian_name].some((v) =>
-                v?.includes(search),
-              ),
-            ).length ? (
-              <div className="table-wrap">
-                <table>
+            <div className="filters">
+              <select
+                aria-label="تصفية حالة الملف"
+                value={statusFilter}
+                onChange={(event) => {
+                  setCurrentPage(1);
+                  setStatusFilter(event.target.value);
+                }}
+              >
+                <option value="all">جميع الحالات</option>
+                <option value="active">نشط</option>
+                <option value="archived">مؤرشف</option>
+              </select>
+              <select
+                aria-label="تصفية نوع الملف"
+                value={beneficiaryFilter}
+                onChange={(event) => {
+                  setCurrentPage(1);
+                  setBeneficiaryFilter(event.target.value);
+                }}
+              >
+                <option value="all">جميع أنواع الملفات</option>
+                <option value="child">طفل / طفلة</option>
+                <option value="adult">ولي أمر / فرد بالغ</option>
+                <option value="family">أسرة</option>
+              </select>
+              {canManage && (
+                <Button
+                  variant="primary"
+                  disabled={setup}
+                  title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
+                  onClick={() => open("patients")}
+                >
+                  <Users size={17} aria-hidden="true" />
+                  إضافة ملف
+                </Button>
+              )}
+            </div>
+            {refreshing ? (
+              <Skeleton label="جارٍ تحديث ملفات الأطفال والأهالي" />
+            ) : filteredPatients.length ? (
+              <>
+                <Table>
                   <thead>
                     <tr>
                       <th>صاحب الملف / رقم الملف</th>
@@ -251,13 +330,7 @@ export default function PatientsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {patients
-                      .filter((p) =>
-                        [p.full_name, p.phone, p.guardian_name].some((v) =>
-                          v?.includes(search),
-                        ),
-                      )
-                      .map((p) => (
+                    {visiblePatients.map((p) => (
                         <tr key={p.id}>
                           <td>
                             <button
@@ -277,14 +350,9 @@ export default function PatientsPage() {
                           <td dir="ltr">{p.phone}</td>
                           <td>{dateLabel(p.created_at)}</td>
                           <td>
-                            <span
-                              className={
-                                "badge " +
-                                (p.active ? "completed" : "cancelled")
-                              }
-                            >
+                            <Badge tone={p.active ? "success" : "warning"}>
                               {p.active ? "نشط" : "مؤرشف"}
-                            </span>
+                            </Badge>
                           </td>
                           <td>
                             <button
@@ -295,20 +363,70 @@ export default function PatientsPage() {
                             </button>
                           </td>
                         </tr>
-                      ))}
+                    ))}
                   </tbody>
-                </table>
-              </div>
+                </Table>
+                <div
+                  className="toolbar"
+                  aria-label="ترقيم صفحات ملفات الأطفال والأهالي"
+                >
+                  <span className="muted">
+                    الصفحة {formatNumber(visiblePage)} من{" "}
+                    {formatNumber(pageCount)}
+                  </span>
+                  <div className="heading-actions">
+                    <Button
+                      variant="secondary"
+                      disabled={visiblePage <= 1}
+                      onClick={() =>
+                        setCurrentPage((page) => Math.max(1, page - 1))
+                      }
+                    >
+                      السابق
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      disabled={visiblePage >= pageCount}
+                      onClick={() =>
+                        setCurrentPage((page) =>
+                          Math.min(pageCount, page + 1),
+                        )
+                      }
+                    >
+                      التالي
+                    </Button>
+                  </div>
+                </div>
+              </>
             ) : (
-              <Empty
+              <EmptyState
                 icon={Users}
                 title="لكل طفل وأسرة رحلة تستحق الاهتمام"
-                text="أضف أول ملف لتبدأ متابعة المواعيد والمدفوعات في مكان واحد."
-                action={canManage ? () => open("patients") : undefined}
-                label="إضافة ملف"
+                text={
+                  search || statusFilter !== "all" || beneficiaryFilter !== "all"
+                    ? "لا توجد ملفات مطابقة. غيّر البحث أو عوامل التصفية."
+                    : "أضف أول ملف لتبدأ متابعة المواعيد والمدفوعات في مكان واحد."
+                }
+                action={
+                  search || statusFilter !== "all" || beneficiaryFilter !== "all"
+                    ? () => {
+                        setSearch("");
+                        setStatusFilter("all");
+                        setBeneficiaryFilter("all");
+                        setCurrentPage(1);
+                      }
+                    : canManage
+                      ? () => open("patients")
+                      : undefined
+                }
+                label={
+                  search || statusFilter !== "all" || beneficiaryFilter !== "all"
+                    ? "مسح عوامل التصفية"
+                    : "إضافة ملف"
+                }
               />
             )}
-          </section>
+          </Card>
         ))}
     </>
   );
