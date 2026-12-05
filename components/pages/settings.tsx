@@ -38,10 +38,6 @@ export default function SettingsPage() {
             <div className="panel-title">
               <div>
                 <h2>الموظفون والصلاحيات</h2>
-                <p>
-                  حسابان ثابتان فقط: مديرة واحدة وموظفة استقبال واحدة. لا يوجد
-                  زر لإنشاء حساب إضافي.
-                </p>
               </div>
               <ShieldCheck size={22} />
             </div>

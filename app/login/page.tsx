@@ -116,9 +116,6 @@ export default function Login() {
         <button className="primary" type="submit" disabled={busy}>
           {busy ? 'جارٍ تسجيل الدخول...' : 'تسجيل الدخول ←'}
         </button>
-        <small>
-          نظام داخلي مغلق: مديرة واحدة وموظفة استقبال واحدة فقط. لا يوجد تسجيل عام أو بوابات أخرى.
-        </small>
       </form>
     </main>
   );

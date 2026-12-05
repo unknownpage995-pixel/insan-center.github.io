@@ -134,7 +134,7 @@ p {
 }
 
 small {
-    font-size: 12px;
+    font-size: 14px;
     color: #84919e
 }
 
@@ -175,14 +175,14 @@ svg {
 }
 
 .brand strong span {
-    font: 600 12px Arial;
+    font: 600 14px Arial;
     letter-spacing: 2px;
     display: block;
     margin-top: 4px
 }
 
 .brand small {
-    font-size: 12px;
+    font-size: 14px;
     color: #89929b;
     display: block;
     margin-top: 6px
@@ -236,7 +236,7 @@ svg {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
+    font-size: 14px;
     padding: 11px;
     margin: 0 4px 27px
 }
@@ -244,7 +244,7 @@ svg {
 .workspace-tag>span:last-child {
     margin-right: auto;
     color: #99a6b2;
-    font-size: 12px
+    font-size: 14px
 }
 
 .green-dot {
@@ -257,7 +257,7 @@ svg {
 }
 
 .nav-label {
-    font-size: 12px;
+    font-size: 14px;
     color: #9ca6b0;
     margin: 0 15px 12px
 }
@@ -273,7 +273,7 @@ svg {
     align-items: center;
     gap: 12px;
     text-align: right;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
     border-radius: 8px;
     color: #7c8895;
@@ -310,7 +310,7 @@ svg {
 }
 
 .sidebar nav b {
-    font-size: 12px;
+    font-size: 14px;
     margin-right: auto;
     background: white;
     padding: 1px 7px;
@@ -363,11 +363,11 @@ svg {
 }
 
 .care-note strong {
-    font-size: 12px
+    font-size: 14px
 }
 
 .care-note p {
-    font-size: 12px;
+    font-size: 14px;
     color: #929eaa;
     margin: 5px 0 0
 }
@@ -377,7 +377,7 @@ svg {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: 14px;
     color: #94a1ad;
     padding: 16px 0
 }
@@ -392,7 +392,7 @@ svg {
 }
 
 .staff strong {
-    font-size: 12px;
+    font-size: 14px;
     display: block
 }
 
@@ -400,7 +400,7 @@ svg {
     display: block;
     color: #99a4b0;
     margin-top: 3px;
-    font-size: 12px
+    font-size: 14px
 }
 
 .staff form {
@@ -447,7 +447,7 @@ svg {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    font-size: 13px
+    font-size: 14px
 }
 
 .main-shell {
@@ -470,7 +470,7 @@ svg {
     display: flex;
     align-items: center;
     gap: 15px;
-    font-size: 12px
+    font-size: 14px
 }
 
 .breadcrumb>span {
@@ -494,7 +494,7 @@ svg {
     align-items: center;
     gap: 8px;
     color: #7f8c99;
-    font-size: 12px
+    font-size: 14px
 }
 
 .divider {
@@ -546,7 +546,7 @@ svg {
 }
 
 .eyebrow {
-    font-size: 12px;
+    font-size: 14px;
     color: #97a3af;
     display: block;
     margin-bottom: 5px
@@ -554,7 +554,7 @@ svg {
 
 .page-heading p {
     color: #8995a2;
-    font-size: 12px;
+    font-size: 14px;
     margin: 4px 0 0
 }
 
@@ -572,7 +572,7 @@ svg {
     gap: 8px;
     padding: 11px 17px;
     border-radius: 7px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap
 }
@@ -603,7 +603,7 @@ svg {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 13px;
-    font-size: 12px
+    font-size: 14px
 }
 
 .overview-label>span {
@@ -618,7 +618,7 @@ svg {
     align-items: center;
     gap: 6px;
     color: #9da7b1;
-    font-size: 12px
+    font-size: 14px
 }
 
 .stats-grid {
@@ -640,7 +640,7 @@ svg {
     align-items: center;
     justify-content: space-between;
     gap: 5px;
-    font-size: 12px;
+    font-size: 14px;
     color: #7e8c99
 }
 
@@ -665,7 +665,7 @@ svg {
 }
 
 .stat-value>span {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 400;
     color: #a1aab4;
     letter-spacing: 0
@@ -675,7 +675,7 @@ svg {
     padding-top: 11px;
     border-top: 1px solid #f2f5f8;
     color: #98a4af;
-    font-size: 12px;
+    font-size: 14px;
     display: flex;
     align-items: center;
     gap: 6px
@@ -733,11 +733,11 @@ svg {
 }
 
 .panel-title h2 {
-    font-size: 13px
+    font-size: 14px
 }
 
 .panel-title p {
-    font-size: 12px;
+    font-size: 14px;
     color: #9aa5af;
     margin: 4px 0 0
 }
@@ -750,7 +750,7 @@ svg {
     align-items: center;
     gap: 15px;
     color: #7a8895;
-    font-size: 12px
+    font-size: 14px
 }
 
 .chart-legend {
@@ -759,7 +759,7 @@ svg {
     gap: 16px;
     padding: 3px 23px 0;
     color: #95a1ad;
-    font-size: 12px
+    font-size: 14px
 }
 
 .chart-legend span {
@@ -802,7 +802,7 @@ svg {
     padding-bottom: 26px;
     pointer-events: none;
     color: #b2bdc6;
-    font-size: 12px
+    font-size: 14px
 }
 
 .chart-grid span {
@@ -854,7 +854,7 @@ svg {
     bottom: -25px;
     right: 50%;
     transform: translateX(50%);
-    font-size: 12px;
+    font-size: 14px;
     white-space: nowrap;
     color: #9aa7b3
 }
@@ -875,7 +875,7 @@ svg {
     border-top: 1px solid #f0f4f7;
     margin-top: 13px;
     padding: 12px 23px;
-    font-size: 12px
+    font-size: 14px
 }
 
 .chart-footer>span {
@@ -895,7 +895,7 @@ svg {
 }
 
 .chart-footer small {
-    font-size: 12px;
+    font-size: 14px;
     color: #a0aab4;
     font-weight: 400;
     margin-right: 4px
@@ -944,12 +944,12 @@ svg {
 }
 
 .quick-grid strong {
-    font-size: 12px;
+    font-size: 14px;
     margin-top: 9px
 }
 
 .quick-grid small {
-    font-size: 12px;
+    font-size: 14px;
     color: #9ca7b2;
     margin-top: 4px
 }
@@ -970,7 +970,7 @@ svg {
 
 .link {
     color: var(--blue);
-    font-size: 12px;
+    font-size: 14px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -978,7 +978,7 @@ svg {
 }
 
 .count {
-    font-size: 12px;
+    font-size: 14px;
     padding: 2px 7px;
     margin-right: 4px;
     border-radius: 4px;
@@ -999,7 +999,7 @@ table {
 }
 
 th {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
     color: #95a3af;
     background: #fafcfd;
@@ -1009,7 +1009,7 @@ th {
 
 td {
     padding: 15px 20px;
-    font-size: 12px;
+    font-size: 14px;
     border-bottom: 1px solid #f1f4f7
 }
 
@@ -1020,12 +1020,12 @@ tr:last-child td {
 td small {
     display: block;
     color: #9ea9b3;
-    font-size: 12px;
+    font-size: 14px;
     margin-top: 4px
 }
 
 td select {
-    font-size: 12px;
+    font-size: 14px;
     padding: 5px 7px
 }
 
@@ -1038,7 +1038,7 @@ td select {
 }
 
 .person-link>span:last-child {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600
 }
 
@@ -1050,7 +1050,7 @@ td select {
     width: 32px;
     height: 32px;
     border-radius: 9px;
-    font-size: 13px
+    font-size: 14px
 }
 
 .badge {
@@ -1059,7 +1059,7 @@ td select {
     color: #7d8c99;
     border-radius: 5px;
     padding: 4px 8px;
-    font-size: 12px;
+    font-size: 14px;
     white-space: nowrap
 }
 
@@ -1097,12 +1097,12 @@ td select {
 }
 
 .summary-row>div {
-    font-size: 12px
+    font-size: 14px
 }
 
 .summary-row small {
     display: block;
-    font-size: 12px;
+    font-size: 14px;
     color: #a0aab3;
     margin-top: 4px
 }
@@ -1126,7 +1126,7 @@ td select {
 }
 
 .balance-box>span {
-    font-size: 12px;
+    font-size: 14px;
     color: #ad986c;
     display: block
 }
@@ -1143,7 +1143,7 @@ td select {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    font-size: 12px;
+    font-size: 14px;
     color: #b08e46;
     padding: 7px 0 0;
     border-top: 1px solid #f1e7ce
@@ -1153,7 +1153,7 @@ td select {
     display: flex;
     justify-content: center;
     gap: 5px;
-    font-size: 12px;
+    font-size: 14px;
     color: #a1acb5;
     padding: 3px 5px 16px
 }
@@ -1200,18 +1200,18 @@ td select {
 }
 
 .empty h3 {
-    font-size: 12px;
+    font-size: 14px;
     margin-bottom: 6px
 }
 
 .empty p {
-    font-size: 12px;
+    font-size: 14px;
     color: #9ba7b2;
     margin-bottom: 14px
 }
 
 .empty .secondary {
-    font-size: 12px;
+    font-size: 14px;
     padding: 7px 11px
 }
 
@@ -1225,7 +1225,7 @@ td select {
     gap: 10px;
     padding: 13px 22px;
     border-bottom: 1px solid var(--border);
-    font-size: 12px
+    font-size: 14px
 }
 
 .activity-row small {
@@ -1234,14 +1234,14 @@ td select {
 }
 
 .activity-empty {
-    font-size: 12px;
+    font-size: 14px;
     padding: 20px 22px;
     margin: 0
 }
 
 .muted {
     color: var(--muted);
-    font-size: 12px
+    font-size: 14px
 }
 
 .footer {
@@ -1252,7 +1252,7 @@ td select {
     padding: 20px 0 22px;
     margin-top: 30px;
     color: #9ca8b3;
-    font-size: 12px
+    font-size: 14px
 }
 
 .footer span:last-child {
@@ -1274,7 +1274,7 @@ td select {
     border-radius: 8px;
     padding: 11px 13px;
     color: #5883a1;
-    font-size: 12px;
+    font-size: 14px;
     margin-bottom: 23px;
     line-height: 1.8
 }
@@ -1292,7 +1292,7 @@ td select {
     background: #fff0f3;
     border: 1px solid #f8dce4;
     padding: 13px 15px;
-    font-size: 12px;
+    font-size: 14px;
     border-radius: 8px;
     margin-bottom: 16px;
     color: #b6375c;
@@ -1325,7 +1325,7 @@ td select {
     border: 0;
     box-shadow: none;
     padding: 10px 0;
-    font-size: 12px;
+    font-size: 14px;
     flex: 1;
     width: 100%
 }
@@ -1339,7 +1339,7 @@ td select {
 }
 
 .profile-panel p {
-    font-size: 12px;
+    font-size: 14px;
     color: #82919f
 }
 
@@ -1358,7 +1358,7 @@ td select {
 }
 
 .profile-details>div {
-    font-size: 12px;
+    font-size: 14px;
     color: #8d9ba9
 }
 
@@ -1366,7 +1366,7 @@ td select {
     display: block;
     color: var(--text);
     margin-top: 8px;
-    font-size: 13px
+    font-size: 14px
 }
 
 .calendar-toolbar {
@@ -1389,7 +1389,7 @@ td select {
 
 .segmented button {
     padding: 7px 17px;
-    font-size: 12px;
+    font-size: 14px;
     color: #8a98a5;
     border-radius: 5px
 }
@@ -1407,7 +1407,7 @@ td select {
 }
 
 .date-nav input {
-    font-size: 12px
+    font-size: 14px
 }
 
 .filters {
@@ -1418,14 +1418,14 @@ td select {
 }
 
 .filters select {
-    font-size: 12px
+    font-size: 14px
 }
 
 .calendar-foot {
     margin: 0;
     padding: 15px 20px;
     border-top: 1px solid var(--border);
-    font-size: 12px;
+    font-size: 14px;
     color: #8f9eac;
     display: flex;
     gap: 7px;
@@ -1441,7 +1441,7 @@ td select {
     text-align: center;
     padding: 12px 5px;
     background: #f9fbfd;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500
 }
 
@@ -1454,7 +1454,7 @@ td select {
 }
 
 .month-day>button:first-child {
-    font-size: 12px;
+    font-size: 14px;
     padding: 3px 7px
 }
 
@@ -1472,7 +1472,7 @@ td select {
     display: block;
     background: #eaf4fb;
     color: var(--blue);
-    font-size: 12px;
+    font-size: 14px;
     width: 100%;
     text-align: right;
     margin: 4px 0;
@@ -1494,14 +1494,14 @@ td select {
 }
 
 .week-day h3 {
-    font-size: 12px;
+    font-size: 14px;
     text-align: center;
     padding-bottom: 13px;
     border-bottom: 1px solid var(--border)
 }
 
 .week-day h3 small {
-    font-size: 12px;
+    font-size: 14px;
     display: block;
     font-weight: 400;
     color: var(--muted);
@@ -1519,13 +1519,13 @@ td select {
     padding: 10px 7px;
     margin: 8px 0;
     text-align: right;
-    font-size: 12px;
+    font-size: 14px;
     border-radius: 5px;
     width: 100%
 }
 
 .week-event small {
-    font-size: 12px
+    font-size: 14px
 }
 
 .cards-grid {
@@ -1553,7 +1553,7 @@ td select {
 }
 
 .record-card p {
-    font-size: 12px;
+    font-size: 14px;
     color: #8999a7
 }
 
@@ -1564,7 +1564,7 @@ td select {
     padding-block: 15px;
     margin-block: 15px;
     border-top: 1px solid var(--border);
-    font-size: 12px
+    font-size: 14px
 }
 
 .record-meta span {
@@ -1572,7 +1572,7 @@ td select {
     gap: 5px;
     align-items: center;
     color: #91a0ad;
-    font-size: 12px
+    font-size: 14px
 }
 
 .full {
@@ -1608,7 +1608,7 @@ td select {
     align-items: center;
     gap: 15px;
     padding: 15px 0;
-    font-size: 12px
+    font-size: 14px
 }
 
 .service-report span {
@@ -1659,11 +1659,11 @@ td select {
 .notification-panel>div {
     border-top: 1px solid var(--border);
     padding: 12px 0;
-    font-size: 12px
+    font-size: 14px
 }
 
 .notification-panel p {
-    font-size: 12px;
+    font-size: 14px;
     color: var(--muted);
     margin-bottom: 0
 }
@@ -1686,7 +1686,7 @@ td select {
     display: flex;
     gap: 12px;
     align-items: center;
-    font-size: 12px;
+    font-size: 14px;
     z-index: 110;
     max-width: 90vw
 }
@@ -1741,7 +1741,7 @@ td select {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    font-size: 12px;
+    font-size: 14px;
     color: #657887
 }
 
@@ -1753,7 +1753,7 @@ td select {
 .form-grid select,
 .form-grid textarea {
     width: 100%;
-    font-size: 12px
+    font-size: 14px
 }
 
 .modal-actions {
@@ -1767,7 +1767,7 @@ td select {
 .form-note {
     background: #f3f8fc;
     padding: 12px;
-    font-size: 12px;
+    font-size: 14px;
     color: #7391a5;
     border-radius: 6px;
     display: flex;
@@ -1872,18 +1872,18 @@ td select {
 }
 
 .login-form p {
-    font-size: 12px;
+    font-size: 14px;
     color: var(--muted);
     margin-top: -12px
 }
 
 .login-form .primary {
-    font-size: 13px;
+    font-size: 14px;
     padding: 13px
 }
 
 .login-form>small {
-    font-size: 12px;
+    font-size: 14px;
     color: #9aa7b2;
     text-align: center;
     line-height: 1.8
@@ -1937,7 +1937,7 @@ td select {
     }
 
     .sidebar nav button {
-        font-size: 13px;
+        font-size: 14px;
         padding: 15px
     }
 
@@ -1973,7 +1973,7 @@ td select {
     }
 
     .sidebar nav button {
-        font-size: 12px;
+        font-size: 14px;
         padding-inline: 10px
     }
 
@@ -2111,7 +2111,7 @@ td select {
     }
 
     .today {
-        font-size: 12px
+        font-size: 14px
     }
 
     .header-tools {
@@ -2163,7 +2163,7 @@ td select {
 
     .breadcrumb {
         gap: 8px;
-        font-size: 12px
+        font-size: 14px
     }
 
     .header-tools .today,
@@ -2188,11 +2188,11 @@ td select {
     }
 
     .page-heading p {
-        font-size: 12px
+        font-size: 14px
     }
 
     .page-heading .eyebrow {
-        font-size: 12px
+        font-size: 14px
     }
 
     .page-heading .heading-actions .secondary {
@@ -2201,16 +2201,16 @@ td select {
 
     .heading-actions>.primary {
         padding: 10px 12px;
-        font-size: 12px
+        font-size: 14px
     }
 
     .setup-banner {
-        font-size: 12px;
+        font-size: 14px;
         margin-bottom: 20px
     }
 
     .overview-label small {
-        font-size: 12px
+        font-size: 14px
     }
 
     .stats-grid {
@@ -2223,7 +2223,7 @@ td select {
     }
 
     .stat-top {
-        font-size: 12px
+        font-size: 14px
     }
 
     .stat-value {
@@ -2231,11 +2231,11 @@ td select {
     }
 
     .stat-value>span {
-        font-size: 12px
+        font-size: 14px
     }
 
     .stat-detail {
-        font-size: 12px
+        font-size: 14px
     }
 
     .stat-icon {
@@ -2263,7 +2263,7 @@ td select {
     }
 
     .quick-grid strong {
-        font-size: 12px
+        font-size: 14px
     }
 
     .quick-icon {
@@ -2278,7 +2278,7 @@ td select {
     }
 
     .footer {
-        font-size: 12px
+        font-size: 14px
     }
 
     .overlay {
@@ -2323,17 +2323,17 @@ td select {
     }
 
     .calendar-event {
-        font-size: 12px;
+        font-size: 14px;
         padding: 4px 2px;
         max-height: 37px
     }
 
     .month-grid>strong {
-        font-size: 12px
+        font-size: 14px
     }
 
     .calendar-foot {
-        font-size: 12px;
+        font-size: 14px;
         align-items: flex-start
     }
 
@@ -2347,7 +2347,7 @@ td select {
     }
 
     .record-card h3 {
-        font-size: 12px
+        font-size: 14px
     }
 
     .record-meta {
@@ -2356,7 +2356,7 @@ td select {
     }
 
     .record-meta strong {
-        font-size: 12px
+        font-size: 14px
     }
 
     .three {
@@ -2382,7 +2382,7 @@ td select {
     }
 
     .profile-details strong {
-        font-size: 12px
+        font-size: 14px
     }
 
     .modal-backdrop {
@@ -2410,7 +2410,7 @@ td select {
     }
 
     .modal .form-note {
-        font-size: 12px
+        font-size: 14px
     }
 
     .notification-panel {
@@ -2438,7 +2438,7 @@ td select {
 
     .login-brand p {
         margin: 8px 0 0;
-        font-size: 12px
+        font-size: 14px
     }
 
     .brand-symbol {
@@ -2458,16 +2458,16 @@ td select {
         width: calc(100% - 30px);
         bottom: 15px;
         justify-content: center;
-        font-size: 12px
+        font-size: 14px
     }
 
     .activity-row {
-        font-size: 12px;
+        font-size: 14px;
         flex-wrap: wrap
     }
 
     .activity-row small {
-        font-size: 12px
+        font-size: 14px
     }
 
     .staff {
@@ -2487,7 +2487,7 @@ td select {
     }
 
     .page-heading .primary {
-        font-size: 12px
+        font-size: 14px
     }
 
     .overview-label small {
@@ -2503,7 +2503,7 @@ td select {
     }
 
     .stat-top {
-        font-size: 12px
+        font-size: 14px
     }
 
     .stat-value {
@@ -2511,7 +2511,7 @@ td select {
     }
 
     .stat-detail {
-        font-size: 12px
+        font-size: 14px
     }
 
     .date-nav input {
@@ -2523,7 +2523,7 @@ td select {
     }
 
     .quick-grid strong {
-        font-size: 12px
+        font-size: 14px
     }
 
     .form-grid {
@@ -2543,7 +2543,7 @@ td select {
     }
 
     .panel-title h2 {
-        font-size: 12px
+        font-size: 14px
     }
 
     .day-summary {
@@ -2552,14 +2552,14 @@ td select {
 
     .service-report span {
         width: 110px;
-        font-size: 12px
+        font-size: 14px
     }
 }
 
 @media print {
     body {
         background: white;
-        font-size: 12px
+        font-size: 14px
     }
 
     .sidebar,
@@ -2614,7 +2614,7 @@ td select {
 
     th,
     td {
-        font-size: 12px;
+        font-size: 14px;
         padding: 8px;
         white-space: normal
     }
@@ -2670,7 +2670,7 @@ td select {
 }
 
 .history-list h3 {
-    font-size: 12px
+    font-size: 14px
 }
 
 .history-list>div {
@@ -2678,7 +2678,7 @@ td select {
     gap: 10px;
     align-items: center;
     padding: 8px 0;
-    font-size: 12px;
+    font-size: 14px;
     flex-wrap: wrap
 }
 
@@ -2706,7 +2706,7 @@ td select {
 }
 
 .brand small {
-    font-size: 12px;
+    font-size: 14px;
     color: #ce4f7c;
     line-height: 1.8
 }
@@ -2724,7 +2724,7 @@ td select {
 }
 
 .login-brand p {
-    font-size: 13px
+    font-size: 14px
 }
 
 .login-brand small {
@@ -2762,12 +2762,12 @@ td select {
 }
 
 .getting-started strong {
-    font-size: 12px
+    font-size: 14px
 }
 
 .getting-started small {
     display: block;
-    font-size: 12px;
+    font-size: 14px;
     color: #8b9aa7;
     line-height: 1.9;
     margin-top: 4px
@@ -2786,7 +2786,7 @@ td select {
     border: 1px solid #e4edf4;
     border-radius: 7px;
     padding: 9px 11px;
-    font-size: 12px;
+    font-size: 14px;
     color: #70889b;
     background: #fafdff
 }
@@ -2806,7 +2806,7 @@ td select {
 }
 
 .getting-started>.link {
-    font-size: 12px
+    font-size: 14px
 }
 
 .help-space {
@@ -2831,7 +2831,7 @@ td select {
 }
 
 .help-intro p {
-    font-size: 13px;
+    font-size: 14px;
     color: #65839a;
     margin: 7px 0 0
 }
@@ -2880,13 +2880,13 @@ td select {
 
 .guide-steps p,
 .guide-lead {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 2;
     color: #7c8e9d
 }
 
 .guide-steps .link {
-    font-size: 12px
+    font-size: 14px
 }
 
 .help-section-title {
@@ -2931,7 +2931,7 @@ td select {
 }
 
 .owner-control span {
-    font-size: 12px;
+    font-size: 14px;
     line-height: 2;
     color: #8596a4
 }
@@ -2954,7 +2954,7 @@ td select {
 
 .help-faq p {
     color: #7e909f;
-    font-size: 13px;
+    font-size: 14px;
     margin: 13px 0 0
 }
 
@@ -2969,7 +2969,7 @@ td select {
 }
 
 .help-privacy p {
-    font-size: 12px;
+    font-size: 14px;
     margin: 0;
     line-height: 2
 }
@@ -3028,7 +3028,7 @@ td select {
     }
 
     .start-steps button {
-        font-size: 12px;
+        font-size: 14px;
         padding: 10px 8px;
         justify-content: flex-start
     }
@@ -3038,7 +3038,7 @@ td select {
     }
 
     .getting-started small {
-        font-size: 12px
+        font-size: 14px
     }
 
     .help-intro {
@@ -3051,7 +3051,7 @@ td select {
     }
 
     .help-intro p {
-        font-size: 12px
+        font-size: 14px
     }
 
     .guide-section {
@@ -3069,7 +3069,7 @@ td select {
     }
 
     .guide-steps p {
-        font-size: 12px
+        font-size: 14px
     }
 
     .guide-section>h2,
@@ -3078,11 +3078,11 @@ td select {
     }
 
     .help-faq summary {
-        font-size: 13px
+        font-size: 14px
     }
 
     .help-faq p {
-        font-size: 12px
+        font-size: 14px
     }
 
     .sidebar {
@@ -3204,7 +3204,7 @@ p {
 }
 
 small {
-    font-size: 12px
+    font-size: 14px
 }
 
 .sidebar {
@@ -3239,18 +3239,18 @@ small {
 }
 
 .brand small {
-    font-size: 12px;
+    font-size: 14px;
     color: #6b8195
 }
 
 .workspace-tag {
-    font-size: 12px;
+    font-size: 14px;
     margin-bottom: 20px
 }
 
 .nav-label {
     color: #647c90;
-    font-size: 12px
+    font-size: 14px
 }
 
 .care-note {
@@ -3258,7 +3258,7 @@ small {
 }
 
 .care-note p {
-    font-size: 12px
+    font-size: 14px
 }
 
 .content {
@@ -3277,7 +3277,7 @@ small {
 
 .eyebrow {
     color: #708599;
-    font-size: 12px
+    font-size: 14px
 }
 
 .topbar {
@@ -3296,7 +3296,7 @@ small {
 }
 
 .panel-title p {
-    font-size: 13px
+    font-size: 14px
 }
 
 .profile-panel {
@@ -3316,7 +3316,7 @@ small {
 }
 
 .stat-detail {
-    font-size: 12px;
+    font-size: 14px;
     color: #62778b
 }
 
@@ -3329,7 +3329,7 @@ small {
 }
 
 .link {
-    font-size: 13px;
+    font-size: 14px;
     min-height: 36px
 }
 
@@ -3350,7 +3350,7 @@ small {
 }
 
 th {
-    font-size: 13px;
+    font-size: 14px;
     background: #f8fbfe;
     color: #4c687e
 }
@@ -3361,7 +3361,7 @@ td {
 }
 
 td small {
-    font-size: 12px;
+    font-size: 14px;
     color: #687f94
 }
 
@@ -3417,14 +3417,14 @@ td small {
 }
 
 .form-note {
-    font-size: 13px;
+    font-size: 14px;
     color: #44647e;
     background: #edf6fc;
     line-height: 1.9
 }
 
 .setup-banner {
-    font-size: 13px
+    font-size: 14px
 }
 
 .login-brand {
@@ -3517,7 +3517,7 @@ td small {
 }
 
 .footer {
-    font-size: 12px
+    font-size: 14px
 }
 
 @media(max-width:760px) {
@@ -3534,7 +3534,7 @@ td small {
     }
 
     .page-heading p {
-        font-size: 13px
+        font-size: 14px
     }
 
     .panel-title {
@@ -3546,7 +3546,7 @@ td small {
     }
 
     .stat-top {
-        font-size: 13px
+        font-size: 14px
     }
 
     .stat-value {
@@ -3650,7 +3650,7 @@ td small {
     border: 1px solid #e63a6b;
     background: #e63a6b;
     color: white;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap
 }
@@ -3803,7 +3803,7 @@ button,
     border-radius: 9px;
     background: #b42318;
     color: #fff;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     white-space: nowrap;
     transition: background-color .18s ease, transform .18s ease
@@ -3914,7 +3914,7 @@ button,
     padding: 0;
     list-style: none;
     color: var(--text-secondary);
-    font-size: 12px
+    font-size: 14px
 }
 
 .password-checklist li {
@@ -4058,7 +4058,7 @@ button:not(.link):not(.icon-button),
 }
 
 .staff small {
-    font-size: 11px;
+    font-size: 14px;
     color: #84919e
 }
 
@@ -4211,7 +4211,7 @@ button,
     width: min(100%, 420px);
     margin-top: -12px;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.7;
     text-align: center;
 }
@@ -4347,7 +4347,7 @@ button,
     align-items: center;
     gap: 12px;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .password-strength-meter {
@@ -4599,14 +4599,14 @@ small,
 
 .start-steps button.done {
     color: var(--text-success);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
 }
 
 .field-error {
     display: block;
     color: var(--text-danger);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -4617,7 +4617,7 @@ small,
 .price-add-link {
     min-height: 44px;
     padding: 0;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -4698,7 +4698,7 @@ small,
     display: block;
     margin: 0 12px 3px;
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -5758,7 +5758,7 @@ textarea {
     .sidebar nav .nav-label {
         margin: 0 10px 5px;
         color: var(--text-secondary);
-        font-size: 12px;
+        font-size: 14px;
         font-weight: 600;
     }
 
@@ -6129,14 +6129,28 @@ textarea {
 }
 
 .app-shell .sidebar {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    overflow: hidden;
+    overscroll-behavior-y: contain;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-shell .sidebar > nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-y: contain;
 }
 
 .app-shell .sidebar-bottom {
-    position: sticky;
-    inset-block-end: 0;
+    position: static;
     flex: 0 0 auto;
-    z-index: 1;
+    margin-top: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
     background: var(--surface);
 }

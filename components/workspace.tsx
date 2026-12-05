@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import LogoutForm from "@/components/logout-form";
-import { PageHeader } from "@/components/ui/primitives";
+import { PageHeader, Toast } from "@/components/ui/primitives";
 import {
   dateLabel,
   navGroups,
@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   Bell,
   CalendarDays,
-  Check,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -485,13 +484,6 @@ export default function Workspace(props: Props) {
             </div>
           )}
           <main className="content">
-            {["dashboard", "appointments", "payments"].includes(page) && (
-              <p className="form-note">
-                المواعيد والأرصدة لشهر {month}، مع هامش أسبوع للجدولة. جدول
-                الدفعات: الصفحة {paymentPage} (حتى 50 دفعة). الإجماليات من قاعدة
-                البيانات، وتصدير الدفعات يشمل كامل الشهر المختار.
-              </p>
-            )}
             {setup && page === "dashboard" && (
               <div className="setup-banner">
                 <ShieldCheck size={19} />
@@ -575,6 +567,13 @@ export default function Workspace(props: Props) {
                 </div>
               )}
             </PageHeader>
+            {["reports", "payments"].includes(page) && (
+              <p className="month-note">
+                المواعيد والأرصدة لشهر {month}، مع هامش أسبوع للجدولة. جدول
+                الدفعات: الصفحة {paymentPage} (حتى 50 دفعة). الإجماليات من قاعدة
+                البيانات، وتصدير الدفعات يشمل كامل الشهر المختار.
+              </p>
+            )}
             {page === "dashboard" && <DashboardPage />}
 
             {page === "patients" && <PatientsPage />}
@@ -600,23 +599,13 @@ export default function Workspace(props: Props) {
           </main>
         </div>
         {toast && (
-          <div
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-            className="toast"
+          <Toast
+            key={toast.id}
+            kind={toast.kind}
+            onClose={() => setToast("")}
           >
-            <Check size={18} />
-            {toast}
-            <button
-              className="icon-button"
-              onClick={() => setToast("")}
-              aria-label="إغلاق الإشعار"
-              title="إغلاق الإشعار"
-            >
-              <X size={15} aria-hidden="true" />
-            </button>
-          </div>
+            {toast.message}
+          </Toast>
         )}
         {value.modal && <EditorPage />}
         {value.receipt && (
