@@ -1,20 +1,25 @@
 "use client";
+import { Button, Card, Skeleton } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
 import {
-dateLabel,
-days,
-localDate,
-time
+  dateLabel,
+  days,
+  localDate,
+  time,
 } from "@/components/workspace-shared";
+import { formatNumber } from "@/lib/format";
 import {
-ChevronLeft,
-ChevronRight,
-Search,
-ShieldCheck
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Search,
+  ShieldCheck,
 } from "lucide-react";
+import { useState } from "react";
 export default function AppointmentsPage() {
   const {
     setup,
+    refreshing,
     month,
     loadMonth,
     page,
@@ -40,10 +45,21 @@ export default function AppointmentsPage() {
     filteredAppointments,
     shiftDate,
   } = useWorkspaceContext();
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+  const pageCount = Math.max(
+    1,
+    Math.ceil(filteredAppointments.length / pageSize),
+  );
+  const visiblePage = Math.min(currentPage, pageCount);
+  const visibleAppointments = filteredAppointments.slice(
+    (visiblePage - 1) * pageSize,
+    visiblePage * pageSize,
+  );
   return (
     <>
       {page === "appointments" && (
-        <section className="panel">
+        <Card className="panel">
           <div className="calendar-toolbar">
             <div className="segmented">
               {[
@@ -54,7 +70,10 @@ export default function AppointmentsPage() {
                 <button
                   key={v}
                   className={calendarView === v ? "active" : ""}
-                  onClick={() => setCalendarView(v)}
+                  onClick={() => {
+                    setCurrentPage(1);
+                    setCalendarView(v);
+                  }}
                 >
                   {l}
                 </button>
@@ -64,7 +83,10 @@ export default function AppointmentsPage() {
               <button
                 className="icon-button"
                 aria-label="الفترة السابقة"
-                onClick={() => shiftDate(-1)}
+                onClick={() => {
+                  setCurrentPage(1);
+                  shiftDate(-1);
+                }}
               >
                 <ChevronRight size={18} />
               </button>
@@ -72,6 +94,7 @@ export default function AppointmentsPage() {
                 type="date"
                 value={chosenDate}
                 onChange={(e) => {
+                  setCurrentPage(1);
                   setChosenDate(e.target.value);
                   if (e.target.value.slice(0, 7) !== month)
                     loadMonth(e.target.value.slice(0, 7));
@@ -80,13 +103,19 @@ export default function AppointmentsPage() {
               <button
                 className="icon-button"
                 aria-label="الفترة التالية"
-                onClick={() => shiftDate(1)}
+                onClick={() => {
+                  setCurrentPage(1);
+                  shiftDate(1);
+                }}
               >
                 <ChevronLeft size={18} />
               </button>
               <button
                 className="secondary"
-                onClick={() => setChosenDate(today)}
+                onClick={() => {
+                  setCurrentPage(1);
+                  setChosenDate(today);
+                }}
               >
                 اليوم
               </button>
@@ -96,14 +125,21 @@ export default function AppointmentsPage() {
             <div className="search-box">
               <Search size={17} />
               <input
+                aria-label="بحث في المواعيد"
                 placeholder="بحث عن ملف..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setCurrentPage(1);
+                  setSearch(e.target.value);
+                }}
               />
             </div>
             <select
               value={specialistFilter}
-              onChange={(e) => setSpecialistFilter(e.target.value)}
+              onChange={(e) => {
+                setCurrentPage(1);
+                setSpecialistFilter(e.target.value);
+              }}
               aria-label="تصفية الأخصائي"
             >
               <option value="">جميع الأخصائيين</option>
@@ -115,7 +151,10 @@ export default function AppointmentsPage() {
             </select>
             <select
               value={serviceFilter}
-              onChange={(e) => setServiceFilter(e.target.value)}
+              onChange={(e) => {
+                setCurrentPage(1);
+                setServiceFilter(e.target.value);
+              }}
               aria-label="تصفية الخدمة"
             >
               <option value="">جميع الخدمات</option>
@@ -125,8 +164,19 @@ export default function AppointmentsPage() {
                 </option>
               ))}
             </select>
+            <Button
+              variant="primary"
+              disabled={setup}
+              title={setup ? "اربط Supabase لتفعيل الإضافة" : undefined}
+              onClick={() => open("appointments")}
+            >
+              <Plus size={17} aria-hidden="true" />
+              حجز موعد
+            </Button>
           </div>
-          {calendarView === "month" ? (
+          {refreshing ? (
+            <Skeleton label="جارٍ تحديث المواعيد" />
+          ) : calendarView === "month" ? (
             <div className="month-grid">
               {days.map((d) => (
                 <strong key={d}>{d}</strong>
@@ -163,6 +213,7 @@ export default function AppointmentsPage() {
                     >
                       <button
                         onClick={() => {
+                          setCurrentPage(1);
                           setChosenDate(day);
                           setCalendarView("day");
                         }}
@@ -233,13 +284,48 @@ export default function AppointmentsPage() {
               })}
             </div>
           ) : (
-            appointmentTable(filteredAppointments)
+            <>
+              {appointmentTable(visibleAppointments)}
+              {filteredAppointments.length > 0 && (
+                <div
+                  className="toolbar"
+                  aria-label="ترقيم صفحات المواعيد"
+                >
+                  <span className="muted">
+                    الصفحة {formatNumber(visiblePage)} من{" "}
+                    {formatNumber(pageCount)}
+                  </span>
+                  <div className="heading-actions">
+                    <Button
+                      variant="secondary"
+                      disabled={visiblePage <= 1}
+                      onClick={() =>
+                        setCurrentPage((page) => Math.max(1, page - 1))
+                      }
+                    >
+                      السابق
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      disabled={visiblePage >= pageCount}
+                      onClick={() =>
+                        setCurrentPage((page) =>
+                          Math.min(pageCount, page + 1),
+                        )
+                      }
+                    >
+                      التالي
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
           <p className="calendar-foot">
             <ShieldCheck size={15} /> التوقيت المعتمد: فلسطين (Asia/Gaza). يتم
             التحقق من التعارض وأوقات الدوام عند الحفظ.
           </p>
-        </section>
+        </Card>
       )}
     </>
   );
