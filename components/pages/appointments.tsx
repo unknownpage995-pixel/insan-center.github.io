@@ -35,7 +35,7 @@ export default function AppointmentsPage() {
     chosenDate,
     setChosenDate,
     data,
-    canManage,
+    canOperate,
     today,
     find,
     appointments,
@@ -233,7 +233,7 @@ export default function AppointmentsPage() {
                             className="calendar-event"
                             key={a.id}
                             onClick={() =>
-                              canManage
+                              canOperate
                                 ? open("appointments", a)
                                 : setToast(
                                     `${appointmentName(a)} — ${time(a.starts_at)}`,
@@ -271,7 +271,7 @@ export default function AppointmentsPage() {
                           className="week-event"
                           key={a.id}
                           onClick={() =>
-                            canManage
+                            canOperate
                               ? open("appointments", a)
                               : setToast(appointmentName(a))
                           }

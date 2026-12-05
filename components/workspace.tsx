@@ -75,7 +75,7 @@ export default function Workspace(props: Props) {
     setNotifications,
     data,
     role,
-    canManage,
+    canOperate,
     admin,
     today,
     money,
@@ -182,7 +182,7 @@ export default function Workspace(props: Props) {
           <Download size={16} /> التقارير
         </button>
       )}
-      {canManage &&
+      {canOperate &&
         ["dashboard", "appointments", "patients", "payments"].includes(page) && (
           <button
             disabled={setup}
@@ -477,7 +477,7 @@ export default function Workspace(props: Props) {
                   <p>
                     {dateLabel(a.starts_at)} · {time(a.starts_at)}
                   </p>
-                  {canManage && due(a) > 0 && (
+                  {canOperate && due(a) > 0 && (
                     <small>رصيد مستحق: {money(due(a))}</small>
                   )}
                 </div>

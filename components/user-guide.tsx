@@ -12,11 +12,11 @@ import {
 } from "lucide-react";
 export default function UserGuide({
   admin,
-  canManage,
+  canOperate,
   onNavigate,
 }: {
   admin: boolean;
-  canManage: boolean;
+  canOperate: boolean;
   onNavigate: (page: string) => void;
 }) {
   const steps = [
@@ -63,7 +63,7 @@ export default function UserGuide({
         <h2>يومك في المركز: خطوات واضحة</h2>
         <div className="guide-steps">
           {steps
-            .filter((s) => canManage || s.page !== "payments")
+            .filter((s) => canOperate || s.page !== "payments")
             .map((s, i) => (
               <article key={s.title}>
                 <span className="guide-number">{i + 1}</span>

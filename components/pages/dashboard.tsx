@@ -34,7 +34,7 @@ export default function DashboardPage() {
     params,
     page,
     data,
-    canManage,
+    canOperate,
     admin,
     today,
     money,
@@ -174,20 +174,20 @@ export default function DashboardPage() {
               }
             />
             <Stat
-              title={canManage ? "تحصيلات اليوم" : "الأخصائيون النشطون"}
+              title={canOperate ? "تحصيلات اليوم" : "الأخصائيون النشطون"}
               value={
-                canManage
+                canOperate
                   ? money(dailyRevenue)
                   : data("specialists").filter((s) => s.active).length
               }
-              icon={canManage ? Wallet : Stethoscope}
+              icon={canOperate ? Wallet : Stethoscope}
               color="yellow"
               detail={
-                canManage ? "دفعات مسجلة ومؤكدة" : "فريق الرعاية والتمكين"
+                canOperate ? "دفعات مسجلة ومؤكدة" : "فريق الرعاية والتمكين"
               }
-              hint={canManage ? "التحصيل المالي" : "فريق المركز"}
+              hint={canOperate ? "التحصيل المالي" : "فريق المركز"}
               empty={
-                canManage && dailyRevenue === 0
+                canOperate && dailyRevenue === 0
                   ? {
                       message: "لا توجد تحصيلات مسجلة اليوم",
                       actionLabel: "تسجيل دفعة",
@@ -308,7 +308,7 @@ export default function DashboardPage() {
                 </span>
               </div>
               <div className="quick-grid">
-                {(canManage
+                {(canOperate
                   ? [
                       [
                         "patients",
@@ -436,7 +436,7 @@ export default function DashboardPage() {
                   }
                 </strong>
               </div>
-              {canManage && (
+              {canOperate && (
                 <div className="balance-box">
                   <span>إجمالي الأرصدة المستحقة</span>
                   <strong>{money(totalDue)}</strong>

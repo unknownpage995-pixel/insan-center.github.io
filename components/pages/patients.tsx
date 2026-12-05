@@ -32,7 +32,7 @@ export default function PatientsPage() {
     setForm,
     selected,
     setSelected,
-    canManage,
+    canOperate,
     money,
     patients,
     appointments,
@@ -208,7 +208,7 @@ export default function PatientsPage() {
                 <div>
                   تاريخ التسجيل<strong>{dateLabel(selected.created_at)}</strong>
                 </div>
-                {canManage && (
+                {canOperate && (
                   <div>
                     الرصيد المستحق
                     <strong>
@@ -221,7 +221,7 @@ export default function PatientsPage() {
                   </div>
                 )}
               </div>
-              {canManage && (
+              {canOperate && (
                 <>
                   <p>
                     ملاحظات إدارية: {selected.administrative_notes || "لا توجد"}
@@ -254,7 +254,7 @@ export default function PatientsPage() {
               </div>
               {appointmentTable(indexes.byPatient.get(selected.id) || [])}
             </section>
-            {canManage && (
+            {canOperate && (
               <section className="panel">
                 <div className="panel-title">
                   <h2>سجل الدفعات</h2>
@@ -302,7 +302,7 @@ export default function PatientsPage() {
                 <option value="adult">ولي أمر / فرد بالغ</option>
                 <option value="family">أسرة</option>
               </select>
-              {canManage && (
+              {canOperate && (
                 <Button
                   variant="primary"
                   disabled={setup}
@@ -415,7 +415,7 @@ export default function PatientsPage() {
                         setBeneficiaryFilter("all");
                         setCurrentPage(1);
                       }
-                    : canManage
+                    : canOperate
                       ? () => open("patients")
                       : undefined
                 }

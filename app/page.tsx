@@ -39,10 +39,20 @@ export default async function Page({
 
   if (!user) redirect("/login");
 
-  // جلب الملف الشخصي، وإذا لم يوجد نعطيه بروفايل افتراضي لكي لا ينهار الموقع
-  const { data: profile } = await c.from("profiles").select("*").eq("id", user.id).single();
+  const { data: profile, error: profileError } = await c
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .single();
 
-  const safeProfile = profile || { id: user.id, role: "admin", full_name: "المديرة", active: true };
+  if (
+    profileError ||
+    !profile ||
+    !profile.active ||
+    !["admin", "reception"].includes(profile.role)
+  ) {
+    redirect("/login");
+  }
 
   // جلب الجداول بشكل آمن (إذا فشل جدول، نعطيه مصفوفة فارغة)
   const tables: DataTable[] = ["patients", "specialists", "services", "working_hours", "notifications", "center_settings", "message_templates"];
@@ -64,7 +74,7 @@ export default async function Page({
 
   try {
     const financialReport =
-      profile?.role === "admin"
+      profile.role === "admin"
         ? c.rpc("financial_report", { p_month: month })
         : Promise.resolve({ data: null, error: null });
     const [
@@ -158,7 +168,7 @@ export default async function Page({
       <Workspace
         key={`${initialPage}:${month}:${paymentPage}`}
         initialPage={initialPage}
-        profile={safeProfile}
+        profile={profile}
         initial={initial}
         month={month}
         paymentPage={paymentPage}

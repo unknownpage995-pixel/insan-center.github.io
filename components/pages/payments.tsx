@@ -13,7 +13,7 @@ export default function PaymentsPage() {
     changePaymentPage,
     page,
     setForm,
-    canManage,
+    canOperate,
     money,
     payments,
     finance,
@@ -27,7 +27,7 @@ export default function PaymentsPage() {
   } = useWorkspaceContext();
   return (
     <>
-      {page === "payments" && canManage && (
+      {page === "payments" && canOperate && (
         <>
           <div className="stats-grid three">
             <Stat

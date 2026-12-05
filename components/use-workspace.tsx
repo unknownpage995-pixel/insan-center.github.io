@@ -88,9 +88,13 @@ export function useWorkspace({
   const [notifications, setNotifications] = useState(false);
   const data = (key: string) =>
     initial && initial[key] ? initial[key] : [];
-  const role = profile?.role || "admin";
-  const canManage = true;
-  const admin = role === "admin";
+  const role =
+    profile?.role === "admin" || profile?.role === "reception"
+      ? profile.role
+      : "";
+  const canManage = role === "admin";
+  const canOperate = canManage || role === "reception";
+  const admin = canManage;
   const today = localDate(new Date());
   const currency = data("center_settings")[0]?.currency || "ILS";
   const money = (n: number | string) => formatMoney(n, currency);
@@ -396,7 +400,7 @@ export function useWorkspace({
         icon={CalendarDays}
         title="لا توجد مواعيد بعد"
         text="ستظهر المواعيد هنا فور تسجيلها. يوم جديد، وفرصة لصنع أثر."
-        action={canManage ? () => open("appointments") : undefined}
+        action={canOperate ? () => open("appointments") : undefined}
         label="حجز موعد"
       />
     );
@@ -671,6 +675,7 @@ export function useWorkspace({
     data,
     role,
     canManage,
+    canOperate,
     admin,
     today,
     currency,
