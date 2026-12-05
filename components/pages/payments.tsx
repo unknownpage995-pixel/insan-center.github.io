@@ -2,6 +2,7 @@
 import { Stat } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
 import { dateLabel } from "@/components/workspace-shared";
+import { formatNumber } from "@/lib/format";
 import { Clock, CreditCard, Wallet } from "lucide-react";
 export default function PaymentsPage() {
   const {
@@ -110,7 +111,7 @@ export default function PaymentsPage() {
           </section>
           <section className="panel">
             <div className="panel-title">
-              <h2>سجل المدفوعات — {paymentCount} دفعة</h2>
+              <h2>سجل المدفوعات — {formatNumber(paymentCount)} دفعة</h2>
               <div>
                 <button
                   className="secondary"
@@ -119,7 +120,7 @@ export default function PaymentsPage() {
                 >
                   السابق
                 </button>
-                <span> صفحة {paymentPage} </span>
+                <span> صفحة {formatNumber(paymentPage)} </span>
                 <button
                   className="secondary"
                   disabled={paymentPage * 50 >= paymentCount}

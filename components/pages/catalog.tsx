@@ -532,7 +532,7 @@ export default function CatalogPage() {
                   <div className="record-meta">
                     <span>
                       <Clock size={15} />
-                      {s.duration} دقيقة
+                      {formatNumber(s.duration)} دقيقة
                     </span>
                     <strong>
                       {s.price === null ? (

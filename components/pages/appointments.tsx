@@ -92,6 +92,8 @@ export default function AppointmentsPage() {
               </button>
               <input
                 type="date"
+                lang="en"
+                dir="ltr"
                 value={chosenDate}
                 onChange={(e) => {
                   setCurrentPage(1);
@@ -218,7 +220,7 @@ export default function AppointmentsPage() {
                           setCalendarView("day");
                         }}
                       >
-                        {i + 1}
+                        {formatNumber(i + 1)}
                       </button>
                       {filteredAppointments
                         .filter((a) => localDate(a.starts_at) === day)

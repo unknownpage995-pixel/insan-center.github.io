@@ -16,7 +16,7 @@ import {
 import { buildAppointmentIndexes } from "@/lib/appointment-index";
 import { csrfFetch } from "@/lib/client-request";
 import { balance } from "@/lib/domain";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, formatNumber } from "@/lib/format";
 import { CalendarDays, ChevronLeft, Wallet } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -342,7 +342,7 @@ export function useWorkspace({
                 <td>
                   {time(a.starts_at)}
                   <small>
-                    {dateLabel(a.starts_at)} · {a.duration} دقيقة
+                    {dateLabel(a.starts_at)} · {formatNumber(a.duration)} دقيقة
                   </small>
                 </td>
                 <td>

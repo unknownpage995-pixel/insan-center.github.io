@@ -8,6 +8,7 @@ import {
   time,
   type Row,
 } from "@/components/workspace-shared";
+import { formatLocalDateTimeHint } from "@/lib/format";
 import { prepareLogo } from "@/lib/logo";
 import { Check, Clock, LoaderCircle, X } from "lucide-react";
 import { useEffect } from "react";
@@ -40,6 +41,39 @@ export default function EditorPage() {
   } = useWorkspaceContext();
   const dirty =
     Boolean(modal) && JSON.stringify(form) !== JSON.stringify(initialForm);
+  const startsAtValue =
+    typeof form.starts_at === "string" ? form.starts_at : "";
+  const appointmentStart = startsAtValue ? new Date(startsAtValue) : null;
+  const validAppointmentStart =
+    appointmentStart && !Number.isNaN(appointmentStart.getTime())
+      ? appointmentStart
+      : null;
+  const appointmentEnd = validAppointmentStart
+    ? new Date(
+        validAppointmentStart.getTime() +
+          Number(form.duration || 45) * 60_000,
+      )
+    : null;
+  const validAppointmentEnd =
+    appointmentEnd && !Number.isNaN(appointmentEnd.getTime())
+      ? appointmentEnd
+      : null;
+
+  function updateAppointmentStart(part: "date" | "time", nextValue: string) {
+    setForm((current) => {
+      const currentValue =
+        typeof current.starts_at === "string" ? current.starts_at : "";
+      const currentDate = /^(\d{4}-\d{2}-\d{2})/.exec(currentValue)?.[1] || "";
+      const currentTime = /T(\d{2}:\d{2})/.exec(currentValue)?.[1] || "";
+      const date = part === "date" ? nextValue : currentDate;
+      const time = part === "time" ? nextValue : currentTime;
+      return {
+        ...current,
+        starts_at: date || time ? `${date}T${time}` : "",
+      };
+    });
+  }
+
   function closeEditor() {
     if (busy) return;
     if (
@@ -132,6 +166,59 @@ export default function EditorPage() {
                         ? "أدخلي بريدًا إلكترونيًا صحيحًا."
                         : "";
                 const errorId = `field-error-${key}`;
+                if (modal.entity === "appointments" && key === "starts_at") {
+                  const startValue = typeof value === "string" ? value : "";
+                  const dateValue =
+                    /^(\d{4}-\d{2}-\d{2})/.exec(startValue)?.[1] || "";
+                  const timeValue =
+                    /T(\d{2}:\d{2})/.exec(startValue)?.[1] || "";
+                  return (
+                    <div
+                      key={key}
+                      className="span-two appointment-datetime-fields"
+                    >
+                      <div className="appointment-datetime-grid">
+                        <label htmlFor="appointment-start-date">التاريخ</label>
+                        <input
+                          id="appointment-start-date"
+                          type="date"
+                          lang="en"
+                          dir="ltr"
+                          required
+                          value={dateValue}
+                          aria-invalid={Boolean(fieldError)}
+                          aria-describedby={fieldError ? errorId : undefined}
+                          onChange={(event) =>
+                            updateAppointmentStart("date", event.target.value)
+                          }
+                        />
+                        <label htmlFor="appointment-start-time">الساعة</label>
+                        <input
+                          id="appointment-start-time"
+                          type="time"
+                          lang="en"
+                          dir="ltr"
+                          step={300}
+                          required
+                          value={timeValue}
+                          aria-invalid={Boolean(fieldError)}
+                          aria-describedby={fieldError ? errorId : undefined}
+                          onChange={(event) =>
+                            updateAppointmentStart("time", event.target.value)
+                          }
+                        />
+                      </div>
+                      {fieldError && (
+                        <small id={errorId} className="field-error">
+                          {fieldError}
+                        </small>
+                      )}
+                      <small className="appointment-datetime-hint">
+                        {formatLocalDateTimeHint(startValue)}
+                      </small>
+                    </div>
+                  );
+                }
                 return (
                   <label
                     key={key}
@@ -268,6 +355,16 @@ export default function EditorPage() {
                       }
                       type={type === "optional" ? "text" : type || "text"}
                       value={form[key] ?? ""}
+                      lang={
+                        ["date", "number", "time"].includes(type || "")
+                          ? "en"
+                          : undefined
+                      }
+                      dir={
+                        ["date", "number", "time"].includes(type || "")
+                          ? "ltr"
+                          : undefined
+                      }
                       step={type === "number" ? "0.01" : undefined}
                       min={type === "number" ? 0 : undefined}
                       maxLength={type === "number" ? undefined : 2000}
@@ -324,16 +421,13 @@ export default function EditorPage() {
                   </label>
                 </>
               )}
-              {modal.entity === "appointments" && form.starts_at && (
+              {modal.entity === "appointments" && startsAtValue && (
                 <div className="form-note span-two">
                   <Clock size={16} />
                   نهاية الجلسة:{" "}
-                  {time(
-                    new Date(
-                      new Date(form.starts_at).getTime() +
-                        Number(form.duration || 45) * 60000,
-                    ).toISOString(),
-                  )}{" "}
+                  {validAppointmentEnd
+                    ? time(validAppointmentEnd)
+                    : "—"}{" "}
                   · الإدخال حسب المنطقة الزمنية لجهازك (
                   {Intl.DateTimeFormat().resolvedOptions().timeZone})، والعرض
                   بتوقيت فلسطين.

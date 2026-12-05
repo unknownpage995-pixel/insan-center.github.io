@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useWorkspaceContext } from "@/components/workspace-context";
 import type { Row } from "@/components/workspace-shared";
 import { csrfFetch } from "@/lib/client-request";
+import { formatNumber } from "@/lib/format";
 import { CheckSquare, LoaderCircle, Mail } from "lucide-react";
 
 type PatientEmail = {
@@ -137,7 +138,9 @@ export default function EmailsPage() {
           return next;
         });
         batchKeys.current.delete(batchKey);
-        setStatus(`تم الإرسال إلى ${sentCount} من ${patientIds.length}.`);
+        setStatus(
+          `تم الإرسال إلى ${formatNumber(sentCount)} من ${formatNumber(patientIds.length)}.`,
+        );
       }
 
     } catch (error: unknown) {
@@ -163,7 +166,9 @@ export default function EmailsPage() {
       <form className="bulk-email-form" onSubmit={sendBulkEmail}>
         <div className="bulk-email-list">
           <div className="bulk-email-list-heading">
-            <strong>أولياء الأمور المسجلون بإيميل ({recipients.length})</strong>
+            <strong>
+              أولياء الأمور المسجلون بإيميل ({formatNumber(recipients.length)})
+            </strong>
             <button
               type="button"
               className="secondary"

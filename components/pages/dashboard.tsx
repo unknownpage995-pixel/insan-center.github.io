@@ -127,7 +127,7 @@ export default function DashboardPage() {
               value={daily.length}
               icon={CalendarDays}
               color="blue"
-              detail={`${daily.filter((a) => ["scheduled", "confirmed"].includes(a.status)).length} مواعيد بانتظار الجلسة`}
+              detail={`${formatNumber(daily.filter((a) => ["scheduled", "confirmed"].includes(a.status)).length)} مواعيد بانتظار الجلسة`}
               hint="هذا اليوم"
               empty={
                 daily.length
@@ -161,7 +161,7 @@ export default function DashboardPage() {
               value={daily.filter((a) => a.status === "completed").length}
               icon={CheckCheck}
               color="green"
-              detail={`${daily.filter((a) => a.attendance === "absent").length} حالات غياب اليوم`}
+              detail={`${formatNumber(daily.filter((a) => a.attendance === "absent").length)} حالات غياب اليوم`}
               hint="هذا اليوم"
               empty={
                 daily.some((appointment) => appointment.status === "completed")
@@ -382,7 +382,8 @@ export default function DashboardPage() {
               <div className="panel-title">
                 <div>
                   <h2>
-                    مواعيد اليوم <span className="count">{daily.length}</span>
+                    مواعيد اليوم
+                    <span className="count">{formatNumber(daily.length)}</span>
                   </h2>
                   <p>جدول اليوم، رعاية في وقتها</p>
                 </div>
@@ -413,7 +414,9 @@ export default function DashboardPage() {
                   الأخصائيون النشطون<small>فريق يصنع الفارق</small>
                 </div>
                 <strong>
-                  {data("specialists").filter((s) => s.active).length}
+                  {formatNumber(
+                    data("specialists").filter((s) => s.active).length,
+                  )}
                 </strong>
               </div>
               <div className="summary-row">
@@ -425,9 +428,11 @@ export default function DashboardPage() {
                 </div>
                 <strong>
                   {
-                    activeAppts.filter(
-                      (a) => new Date(a.starts_at) > new Date(),
-                    ).length
+                    formatNumber(
+                      activeAppts.filter(
+                        (a) => new Date(a.starts_at) > new Date(),
+                      ).length,
+                    )
                   }
                 </strong>
               </div>

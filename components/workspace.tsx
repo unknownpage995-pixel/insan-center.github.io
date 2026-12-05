@@ -2,6 +2,7 @@
 import Image from "next/image";
 import LogoutForm from "@/components/logout-form";
 import { PageHeader, Toast } from "@/components/ui/primitives";
+import { formatNumber } from "@/lib/format";
 import {
   dateLabel,
   navGroups,
@@ -275,7 +276,7 @@ export default function Workspace(props: Props) {
                       <Icon size={20} aria-hidden="true" />
                       <span>{label}</span>
                       {id === "appointments" && daily.length > 0 && (
-                        <b>{daily.length}</b>
+                        <b>{formatNumber(daily.length)}</b>
                       )}
                       {page === id && <span className="active-dot" />}
                     </button>
@@ -570,8 +571,9 @@ export default function Workspace(props: Props) {
             {["reports", "payments"].includes(page) && (
               <p className="month-note">
                 المواعيد والأرصدة لشهر {month}، مع هامش أسبوع للجدولة. جدول
-                الدفعات: الصفحة {paymentPage} (حتى 50 دفعة). الإجماليات من قاعدة
-                البيانات، وتصدير الدفعات يشمل كامل الشهر المختار.
+                الدفعات: الصفحة {formatNumber(paymentPage)} (حتى{" "}
+                {formatNumber(50)} دفعة). الإجماليات من قاعدة البيانات، وتصدير
+                الدفعات يشمل كامل الشهر المختار.
               </p>
             )}
             {page === "dashboard" && <DashboardPage />}

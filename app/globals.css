@@ -980,7 +980,7 @@ svg {
 .count {
     font-size: 14px;
     padding: 2px 7px;
-    margin-right: 4px;
+    margin-inline-start: 4px;
     border-radius: 4px;
     background: #edf5fb;
     color: var(--blue)
@@ -1754,6 +1754,29 @@ td select {
 .form-grid textarea {
     width: 100%;
     font-size: 14px
+}
+
+.appointment-datetime-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+}
+
+.appointment-datetime-fields .appointment-datetime-hint {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-secondary);
+    text-align: start;
+}
+
+.form-grid input[type="date"],
+.form-grid input[type="time"],
+.form-grid input[type="number"],
+.date-nav input[type="date"],
+input[type="month"] {
+    direction: ltr;
+    text-align: left;
+    font-variant-numeric: lining-nums;
 }
 
 .modal-actions {
@@ -6008,6 +6031,12 @@ textarea {
 @media (max-width: 700px) {
     .content {
         padding-inline: 16px;
+    }
+
+    @media (max-width: 420px) {
+        .appointment-datetime-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     .stats-grid,

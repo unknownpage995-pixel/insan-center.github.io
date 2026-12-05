@@ -2,6 +2,7 @@
 import { Stat } from "@/components/ui/primitives";
 import { useWorkspaceContext } from "@/components/workspace-context";
 import { dateLabel, localDate } from "@/components/workspace-shared";
+import { formatNumber } from "@/lib/format";
 import {
   CalendarDays,
   Check,
@@ -49,6 +50,8 @@ export default function ReportsPage() {
               <div className="heading-actions">
                 <input
                   type="month"
+                  lang="en"
+                  dir="ltr"
                   value={reportMonth}
                   onChange={(e) => {
                     setReportMonth(e.target.value);
@@ -99,7 +102,7 @@ export default function ReportsPage() {
             />
             <Stat
               title="نسبة الحضور"
-              value={`${monthAppts.filter((a) => ["present", "absent", "excused"].includes(a.attendance)).length ? Math.round((monthAppts.filter((a) => a.attendance === "present").length / monthAppts.filter((a) => ["present", "absent", "excused"].includes(a.attendance)).length) * 100) : 0}٪`}
+              value={`${formatNumber(monthAppts.filter((a) => ["present", "absent", "excused"].includes(a.attendance)).length ? Math.round((monthAppts.filter((a) => a.attendance === "present").length / monthAppts.filter((a) => ["present", "absent", "excused"].includes(a.attendance)).length) * 100) : 0)}٪`}
               icon={Check}
               color="green"
               detail="من سجلات الحضور المحسومة"
@@ -141,23 +144,29 @@ export default function ReportsPage() {
                     return (
                       <tr key={s.id}>
                         <td>{s.full_name}</td>
-                        <td>{rows.length}</td>
+                        <td>{formatNumber(rows.length)}</td>
                         <td>
-                          {rows.filter((a) => a.status === "completed").length}
+                          {formatNumber(
+                            rows.filter((a) => a.status === "completed").length,
+                          )}
                         </td>
                         <td>
-                          {
+                          {formatNumber(
                             rows.filter((a) => a.attendance === "present")
-                              .length
-                          }
+                              .length,
+                          )}
                         </td>
                         <td>
-                          {rows.filter((a) => a.attendance === "absent").length}
+                          {formatNumber(
+                            rows.filter((a) => a.attendance === "absent").length,
+                          )}
                         </td>
                         <td>
-                          {rows
-                            .filter((a) => a.status === "completed")
-                            .reduce((n, a) => n + a.duration, 0)}
+                          {formatNumber(
+                            rows
+                              .filter((a) => a.status === "completed")
+                              .reduce((n, a) => n + a.duration, 0),
+                          )}
                         </td>
                       </tr>
                     );
@@ -182,7 +191,9 @@ export default function ReportsPage() {
                     />
                   </div>
                   <b>
-                    {monthAppts.filter((a) => a.service_id === s.id).length}
+                    {formatNumber(
+                      monthAppts.filter((a) => a.service_id === s.id).length,
+                    )}
                   </b>
                 </div>
               ))}
@@ -215,7 +226,7 @@ export default function ReportsPage() {
                       return (
                         <tr key={p.id}>
                           <td>{p.full_name}</td>
-                          <td>{rows.length}</td>
+                          <td>{formatNumber(rows.length)}</td>
                           <td>
                             {
                               rows.filter((a) => a.attendance === "present")

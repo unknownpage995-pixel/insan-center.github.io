@@ -329,7 +329,7 @@ export function Toolbar({
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
-      <span className="muted">{count} سجل</span>
+      <span className="muted">{formatNumber(count)} سجل</span>
     </div>
   );
 }
