@@ -2568,6 +2568,7 @@ td select {
     .footer,
     .setup-banner,
     .toast,
+    .ui-toast,
     .notification-panel,
     .modal-backdrop,
     button,
@@ -5166,14 +5167,106 @@ textarea {
 }
 
 .ui-toast {
+    position: fixed;
+    top: var(--space-4);
+    left: var(--space-4);
+    z-index: 1200;
+    width: min(440px, calc(100vw - 32px));
     display: flex;
-    align-items: center;
+    min-width: 0;
+    align-items: flex-start;
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     background: var(--surface);
     box-shadow: var(--shadow-popover);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.ui-toast__icon {
+    flex: 0 0 auto;
+    margin-block-start: 2px;
+}
+
+.ui-toast__message {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ui-toast--success {
+    border-inline-start: 4px solid var(--color-success);
+}
+
+.ui-toast--success .ui-toast__icon {
+    color: var(--color-success);
+}
+
+.ui-toast--error {
+    border-inline-start: 4px solid var(--color-danger);
+}
+
+.ui-toast--error .ui-toast__icon {
+    color: var(--color-danger);
+}
+
+.ui-toast--warning {
+    border-inline-start: 4px solid var(--color-warning);
+}
+
+.ui-toast--warning .ui-toast__icon {
+    color: var(--color-warning);
+}
+
+.ui-toast--info {
+    border-inline-start: 4px solid var(--color-primary);
+}
+
+.ui-toast--info .ui-toast__icon {
+    color: var(--color-primary);
+}
+
+.ui-toast__close {
+    display: grid;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    margin: -4px -8px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.ui-toast__close:hover {
+    background: var(--surface-muted);
+    color: var(--text-primary);
+}
+
+.month-note {
+    max-width: 100%;
+    margin: 0 0 var(--space-5);
+    padding: var(--space-2) var(--space-3);
+    overflow-wrap: anywhere;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.save-pending {
+    display: block;
+    margin-block-start: var(--space-1);
+    color: var(--text-secondary);
+    font-size: 14px;
 }
 
 [data-theme="dark"] .sidebar,

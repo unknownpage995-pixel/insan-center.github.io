@@ -40,6 +40,9 @@ export default function CatalogPage() {
     router,
   } = useWorkspaceContext();
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [processingAction, setProcessingAction] = useState<
+    "archive" | "delete" | null
+  >(null);
   const [statusFilter, setStatusFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [workingHoursPage, setWorkingHoursPage] = useState(1);
@@ -86,17 +89,20 @@ export default function CatalogPage() {
     }
 
     setProcessingId(record.id);
+    setProcessingAction("archive");
     try {
       await write(page, { ...record, active: false });
-      setToast("تمت أرشفة السجل مع الاحتفاظ ببياناته.");
+      setToast("تمت أرشفة السجل مع الاحتفاظ ببياناته.", "success");
     } catch (error: unknown) {
       setToast(
         error instanceof Error
           ? error.message
           : "تعذّرت أرشفة السجل. أعد المحاولة.",
+        "error",
       );
     } finally {
       setProcessingId(null);
+      setProcessingAction(null);
     }
   }
 
@@ -111,6 +117,7 @@ export default function CatalogPage() {
     }
 
     setProcessingId(record.id);
+    setProcessingAction("delete");
     try {
       const response = await csrfFetch(
         `/api/${page}?id=${encodeURIComponent(record.id)}`,
@@ -127,16 +134,18 @@ export default function CatalogPage() {
             : "تعذّر حذف السجل. أعد المحاولة.";
         throw new Error(message);
       }
-      setToast("تم حذف السجل نهائياً.");
+      setToast("تم حذف السجل نهائياً.", "success");
       router.refresh();
     } catch (error: unknown) {
       setToast(
         error instanceof Error
           ? error.message
           : "تعذّر حذف السجل. أعد المحاولة.",
+        "error",
       );
     } finally {
       setProcessingId(null);
+      setProcessingAction(null);
     }
   }
 
@@ -267,14 +276,18 @@ export default function CatalogPage() {
                                         void archiveRecord(specialist)
                                       }
                                     >
-                                      {processingId === specialist.id ? (
+                                      {processingId === specialist.id &&
+                                      processingAction === "archive" ? (
                                         <LoaderCircle
                                           size={16}
                                           className="spinner"
                                           aria-hidden="true"
                                         />
                                       ) : null}
-                                      أرشفة
+                                      {processingId === specialist.id &&
+                                      processingAction === "archive"
+                                        ? "جارٍ الحفظ..."
+                                        : "أرشفة"}
                                     </button>
                                     <button
                                       type="button"
@@ -287,7 +300,8 @@ export default function CatalogPage() {
                                         void deleteRecord(specialist)
                                       }
                                     >
-                                      {processingId === specialist.id ? (
+                                      {processingId === specialist.id &&
+                                      processingAction === "delete" ? (
                                         <LoaderCircle
                                           size={16}
                                           className="spinner"
@@ -299,7 +313,10 @@ export default function CatalogPage() {
                                           aria-hidden="true"
                                         />
                                       )}
-                                      حذف نهائي
+                                      {processingId === specialist.id &&
+                                      processingAction === "delete"
+                                        ? "جارٍ الحذف..."
+                                        : "حذف نهائي"}
                                     </button>
                                   </div>
                                 </details>
@@ -544,14 +561,7 @@ export default function CatalogPage() {
                         className="secondary full"
                         onClick={() => open(page, s)}
                       >
-                        {processingId === s.id ? (
-                          <>
-                            <LoaderCircle size={16} className="spinner" />
-                            جارٍ التنفيذ…
-                          </>
-                        ) : (
-                          "تعديل الخدمة"
-                        )}
+                        تعديل الخدمة
                       </button>
                       <details className="catalog-menu">
                         <summary
@@ -569,14 +579,18 @@ export default function CatalogPage() {
                             className="catalog-menu-item"
                             onClick={() => void archiveRecord(s)}
                           >
-                            {processingId === s.id ? (
+                            {processingId === s.id &&
+                            processingAction === "archive" ? (
                               <LoaderCircle
                                 size={16}
                                 className="spinner"
                                 aria-hidden="true"
                               />
                             ) : null}
-                            أرشفة
+                            {processingId === s.id &&
+                            processingAction === "archive"
+                              ? "جارٍ الحفظ..."
+                              : "أرشفة"}
                           </button>
                           <button
                             type="button"
@@ -585,7 +599,8 @@ export default function CatalogPage() {
                             aria-label={`حذف ${s.full_name || s.name} نهائيًا`}
                             onClick={() => void deleteRecord(s)}
                           >
-                            {processingId === s.id ? (
+                            {processingId === s.id &&
+                            processingAction === "delete" ? (
                               <LoaderCircle
                                 size={16}
                                 className="spinner"
@@ -594,7 +609,10 @@ export default function CatalogPage() {
                             ) : (
                               <Trash2 size={16} aria-hidden="true" />
                             )}
-                            حذف نهائي
+                            {processingId === s.id &&
+                            processingAction === "delete"
+                              ? "جارٍ الحذف..."
+                              : "حذف نهائي"}
                           </button>
                         </div>
                       </details>

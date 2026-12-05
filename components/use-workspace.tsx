@@ -19,7 +19,8 @@ import { balance } from "@/lib/domain";
 import { formatMoney } from "@/lib/format";
 import { CalendarDays, ChevronLeft, Wallet } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import type { ToastKind } from "@/components/ui/primitives";
 
 function redirectToLoginOnUnauthorized(response: Response) {
   if (response.status !== 401) return false;
@@ -64,7 +65,14 @@ export function useWorkspace({
   const [initialForm, setInitialForm] = useState<Row>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [toast, setToast] = useState("");
+  const [toast, setToastState] = useState<{
+    id: number;
+    message: string;
+    kind: ToastKind;
+  } | null>(null);
+  const toastSequence = useRef(0);
+  const [savingRowId, setSavingRowId] = useState<string | null>(null);
+  const savingRowRef = useRef(false);
   const [selected, setSelected] = useState<Row | null>(null);
   const [specialistFilter, setSpecialistFilter] = useState("");
   const [serviceFilter, setServiceFilter] = useState("");
@@ -110,13 +118,21 @@ export function useWorkspace({
   const monthAppts = appointments.filter((a) =>
     localDate(a.starts_at).startsWith(reportMonth),
   );
+  function setToast(message: string, kind: ToastKind = "info") {
+    if (!message) {
+      setToastState(null);
+      return;
+    }
+    toastSequence.current += 1;
+    setToastState({ id: toastSequence.current, message, kind });
+  }
   useEffect(() => {
     if ("serviceWorker" in navigator)
       navigator.serviceWorker.register("/sw.js").catch(() => {});
   }, []);
   useEffect(() => {
     if (toast) {
-      const id = setTimeout(() => setToast(""), 4500);
+      const id = window.setTimeout(() => setToastState(null), 4000);
       return () => clearTimeout(id);
     }
   }, [toast]);
@@ -132,7 +148,7 @@ export function useWorkspace({
   }
   function open(entity: string, row?: Row) {
     if (setup) {
-      setToast("اربط مشروع Supabase أولاً لتفعيل الحفظ الآمن.");
+      setToast("اربط مشروع Supabase أولاً لتفعيل الحفظ الآمن.", "warning");
       return;
     }
     setError("");
@@ -180,7 +196,19 @@ export function useWorkspace({
       });
     }
     startTransition(() => router.refresh());
-    setToast("تم حفظ التغييرات بنجاح");
+    const successMessage =
+      entity === "payments"
+        ? "تم تسجيل الدفعة بنجاح."
+        : entity === "expenses"
+          ? "تم تسجيل المصروف بنجاح."
+          : entity === "appointments"
+            ? body.id
+              ? "تم تحديث الموعد بنجاح."
+              : "تم حجز الموعد بنجاح."
+            : entity === "notifications"
+              ? "تم تحديث التنبيه بنجاح."
+              : "تم حفظ التغييرات بنجاح.";
+    setToast(successMessage, "success");
     return result.data;
   }
   async function save(e: React.FormEvent) {
@@ -234,12 +262,20 @@ export function useWorkspace({
       await write(entity, payload);
       setModal(null);
     } catch (err) {
-      setError((err as Error).message);
+      const message =
+        err instanceof Error
+          ? err.message
+          : "تعذّر حفظ التغييرات. أعد المحاولة.";
+      setError(message);
+      setToast(message, "error");
     } finally {
       setBusy(false);
     }
   }
   async function update(entity: string, row: Row, changes: Row) {
+    if (savingRowRef.current) return;
+    savingRowRef.current = true;
+    setSavingRowId(row.id);
     try {
       const payload: Row = {};
       for (const [k] of fields[entity] || [])
@@ -252,7 +288,13 @@ export function useWorkspace({
         payload.active = row.active;
       await write(entity, { ...payload, id: row.id, ...changes });
     } catch (err) {
-      setToast((err as Error).message);
+      setToast(
+        err instanceof Error ? err.message : "تعذّر حفظ التغييرات.",
+        "error",
+      );
+    } finally {
+      savingRowRef.current = false;
+      setSavingRowId(null);
     }
   }
   const appointmentName = (a: Row) =>
@@ -313,6 +355,7 @@ export function useWorkspace({
                     <select
                       aria-label="تحديث الحضور"
                       value={a.attendance}
+                      disabled={savingRowId !== null}
                       onChange={(e) =>
                         update("appointments", a, {
                           attendance: e.target.value,
@@ -325,6 +368,11 @@ export function useWorkspace({
                         </option>
                       ))}
                     </select>
+                    {savingRowId === a.id && (
+                      <small className="save-pending" role="status">
+                        جارٍ الحفظ...
+                      </small>
+                    )}
                   </td>
                 )}
                 <td>
@@ -567,7 +615,7 @@ export function useWorkspace({
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      setToast("تعذّر تصدير التقرير. أعد المحاولة.");
+      setToast("تعذّر تصدير التقرير. أعد المحاولة.", "error");
     }
   }
   return {
@@ -601,6 +649,7 @@ export function useWorkspace({
     initialForm,
     busy,
     setBusy,
+    savingRowId,
     error,
     setError,
     toast,

@@ -5,7 +5,15 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
 } from "react";
-import { Plus, Search } from "lucide-react";
+import {
+  CheckCircle2,
+  CircleAlert,
+  Info,
+  Plus,
+  Search,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 import { useContext } from "react";
 import { WorkspaceContext } from "../workspace-context";
 import { formatNumber } from "@/lib/format";
@@ -145,20 +153,47 @@ export function PageHeader({
   );
 }
 
+export type ToastKind = "success" | "error" | "warning" | "info";
+
 export function Toast({
   children,
-  role = "status",
+  kind = "info",
+  onClose,
+  role,
   ...props
-}: HTMLAttributes<HTMLDivElement>) {
+}: HTMLAttributes<HTMLDivElement> & {
+  kind?: ToastKind;
+  onClose?: () => void;
+}) {
+  const Icon =
+    kind === "success"
+      ? CheckCircle2
+      : kind === "error"
+        ? CircleAlert
+        : kind === "warning"
+          ? TriangleAlert
+          : Info;
+  const liveRole = role ?? (kind === "error" ? "alert" : "status");
   return (
     <div
       {...props}
-      className={`ui-toast ${props.className ?? ""}`.trim()}
-      role={role}
-      aria-live={role === "alert" ? "assertive" : "polite"}
+      className={`ui-toast ui-toast--${kind} ${props.className ?? ""}`.trim()}
+      role={liveRole}
+      aria-live={liveRole === "alert" ? "assertive" : "polite"}
       aria-atomic="true"
     >
-      {children}
+      <Icon className="ui-toast__icon" size={20} aria-hidden="true" />
+      <div className="ui-toast__message">{children}</div>
+      {onClose && (
+        <button
+          type="button"
+          className="ui-toast__close"
+          onClick={onClose}
+          aria-label="إغلاق الإشعار"
+        >
+          <X size={17} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }
