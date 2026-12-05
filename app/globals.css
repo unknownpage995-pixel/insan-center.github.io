@@ -6034,3 +6034,16 @@ textarea {
         transition: none;
     }
 }
+
+.app-shell .sidebar {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+
+.app-shell .sidebar-bottom {
+    position: sticky;
+    inset-block-end: 0;
+    flex: 0 0 auto;
+    z-index: 1;
+    background: var(--surface);
+}

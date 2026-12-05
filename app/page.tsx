@@ -21,7 +21,17 @@ export default async function Page({
   const initialPage = section ?? "dashboard";
 
   if (!configured()) {
-    return <Workspace initial={{}} profile={null} setup initialPage={initialPage} month={month} paymentPage={paymentPage} />;
+    return (
+      <Workspace
+        key={`${initialPage}:${month}:${paymentPage}`}
+        initial={{}}
+        profile={null}
+        setup
+        initialPage={initialPage}
+        month={month}
+        paymentPage={paymentPage}
+      />
+    );
   }
 
   const c = await db();
@@ -62,7 +72,7 @@ export default async function Page({
   return (
     <Suspense fallback={<main className="content"><Skeleton label="جارٍ التحميل..." /></main>}>
       <Workspace
-        key={month + paymentPage}
+        key={`${initialPage}:${month}:${paymentPage}`}
         initialPage={initialPage}
         profile={safeProfile}
         initial={initial}
