@@ -407,6 +407,18 @@ svg {
     margin-right: auto
 }
 
+.staff-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 16px;
+    margin-inline-start: auto;
+}
+
+.staff-actions form {
+    margin: 0;
+}
+
 .staff form button {
     color: #96a1ab
 }
@@ -5894,6 +5906,12 @@ textarea {
     .app-shell.sidebar-collapsed .staff {
         flex-direction: column;
         gap: 8px;
+    }
+
+    .app-shell.sidebar-collapsed .staff-actions {
+        flex-direction: column;
+        gap: 16px;
+        margin: 0;
     }
 
     .app-shell.sidebar-collapsed .sidebar-account-link,

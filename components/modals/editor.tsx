@@ -10,10 +10,13 @@ import {
 } from "@/components/workspace-shared";
 import { formatLocalDateTimeHint } from "@/lib/format";
 import { prepareLogo } from "@/lib/logo";
+import { csrfFetch } from "@/lib/client-request";
 import { Check, Clock, LoaderCircle, X } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import FocusDialog from "./focus-dialog";
 export default function EditorPage() {
+  const router = useRouter();
   const {
     profile,
     modal,
@@ -34,6 +37,7 @@ export default function EditorPage() {
     patients,
     appointments,
     payments,
+    setToast,
     activeAppts,
     due,
     save,
@@ -54,6 +58,10 @@ export default function EditorPage() {
           Number(form.duration || 45) * 60_000,
       )
     : null;
+  const multiDaySelection =
+    modal?.entity === "working_hours" &&
+    !modal.row &&
+    ["weekdays", "all"].includes(String(form.day_of_week));
   const validAppointmentEnd =
     appointmentEnd && !Number.isNaN(appointmentEnd.getTime())
       ? appointmentEnd
@@ -85,6 +93,106 @@ export default function EditorPage() {
       return;
     }
     setModal(null);
+  }
+
+  async function submitEditor(event: FormEvent<HTMLFormElement>) {
+    if (!multiDaySelection) {
+      await save(event);
+      return;
+    }
+
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+
+    const selectedDays =
+      form.day_of_week === "all" ? days.map((_, day) => day) : [0, 1, 2, 3, 4];
+    const existingDays = new Set(
+      data("working_hours")
+        .filter((hours) => hours.specialist_id === form.specialist_id)
+        .map((hours) => Number(hours.day_of_week)),
+    );
+    const duplicateDays = selectedDays.filter((day) => existingDays.has(day));
+    const daysToSave = selectedDays.filter((day) => !existingDays.has(day));
+
+    try {
+      if (!daysToSave.length) {
+        setToast(
+          `الفترات مسجلة مسبقاً للأيام: ${duplicateDays.map((day) => days[day]).join("، ")}.`,
+          "warning",
+        );
+        return;
+      }
+
+      const payload: Row = {};
+      for (const [key] of fields.working_hours) {
+        if (form[key] !== undefined && form[key] !== "")
+          payload[key] = form[key];
+      }
+
+      const savedDays: number[] = [];
+      const failedDays: { day: number; message: string }[] = [];
+      for (const day of daysToSave) {
+        try {
+          const response = await csrfFetch("/api/working_hours", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...payload, day_of_week: day }),
+          });
+          if (response.status === 401) {
+            window.location.href = "/login";
+            return;
+          }
+          if (!response.ok) {
+            const result: unknown = await response.json();
+            const message =
+              typeof result === "object" &&
+              result !== null &&
+              "error" in result &&
+              typeof result.error === "string"
+                ? result.error
+                : "تعذّر حفظ الفترة.";
+            failedDays.push({ day, message });
+            continue;
+          }
+          savedDays.push(day);
+        } catch (requestError) {
+          failedDays.push({
+            day,
+            message:
+              requestError instanceof Error
+                ? requestError.message
+                : "تعذّر حفظ الفترة.",
+          });
+        }
+      }
+
+      if (savedDays.length) router.refresh();
+      const duplicateSummary = duplicateDays.length
+        ? ` وتُركت الأيام المسجلة مسبقاً: ${duplicateDays.map((day) => days[day]).join("، ")}.`
+        : "";
+      if (failedDays.length) {
+        const failureDetails = failedDays
+          .map(({ day, message }) => `${days[day]}: ${message}`)
+          .join("؛ ");
+        const savedSummary = savedDays.length
+          ? `حُفظت فترات ${savedDays.map((day) => days[day]).join("، ")}. `
+          : "";
+        const message = `${savedSummary}تعذّر الحفظ في ${failureDetails}.${duplicateSummary}`;
+        setError(message);
+        setToast(message, "error");
+        return;
+      }
+
+      setToast(
+        `تمت إضافة فترات العمل للأيام: ${savedDays.map((day) => days[day]).join("، ")}.${duplicateSummary}`,
+        "success",
+      );
+      setModal(null);
+    } finally {
+      setBusy(false);
+    }
   }
   useEffect(() => {
     if (!dirty) return;
@@ -131,7 +239,7 @@ export default function EditorPage() {
               <X />
             </button>
           </div>
-          <form onSubmit={save} aria-busy={busy}>
+          <form onSubmit={submitEditor} aria-busy={busy}>
             {modal.entity === "patients" && (
               <p className="form-note">
                 اختر ملف طفل، أو ولي أمر، أو أسرة. سجّل اسم الطفل في ملفه وبيانات
@@ -308,10 +416,22 @@ export default function EditorPage() {
                                   name: id,
                                 }))
                               : type === "day"
-                                ? days.map((name, id) => ({
-                                    id: String(id),
-                                    name,
-                                  }))
+                                ? [
+                                    ...days.map((name, id) => ({
+                                      id: String(id),
+                                      name,
+                                    })),
+                                    ...(modal.entity === "working_hours" &&
+                                    !modal.row
+                                      ? [
+                                          {
+                                            id: "weekdays",
+                                            name: "أيام الأسبوع (الأحد - الخميس)",
+                                          },
+                                          { id: "all", name: "كل الأيام" },
+                                        ]
+                                      : []),
+                                  ]
                                 : type === "appointment"
                                   ? activeAppts
                                       .filter((a) => due(a) > 0)

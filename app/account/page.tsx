@@ -13,16 +13,14 @@ export default async function AccountPage() {
   } = await client.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: profile } = await client
+  const { data: profile, error: profileError } = await client
     .from("profiles")
     .select("username,must_change_password,active,role")
     .eq("id", user.id)
     .single();
-  if (
-    !profile?.active ||
-    !["admin", "reception"].includes(profile.role)
-  )
-    redirect("/login");
+  if (profileError || !profile) redirect("/login");
+  if (!profile.active) redirect("/login");
+  if (!["admin", "reception"].includes(profile.role)) redirect("/login");
   if (profile.must_change_password) redirect("/account/password");
 
   return (

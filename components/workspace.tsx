@@ -26,7 +26,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import DashboardPage from "./pages/dashboard";
 import ExpensesPage from "./pages/expenses";
 import ReceiptDialog from "./modals/receipt";
@@ -45,6 +45,19 @@ export default function Workspace(props: Props) {
   const value = useWorkspace(props);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [globalSearch, setGlobalSearch] = useState("");
+  function confirmSidebarLogout(event: MouseEvent<HTMLDivElement>) {
+    const target = event.target;
+    if (
+      !(target instanceof Element) ||
+      !target.closest('form button[type="submit"]')
+    ) {
+      return;
+    }
+    if (!window.confirm("هل تريدين تسجيل الخروج؟")) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
   const {
     profile,
     setup,
@@ -304,17 +317,22 @@ export default function Workspace(props: Props) {
               </div>
               {!setup && (
                 <>
-                  <a
-                    className="sidebar-account-link"
-                    href="/account"
-                    aria-label="إعدادات الحساب"
-                    title="إعدادات الحساب"
+                  <div
+                    className="staff-actions"
+                    onClickCapture={confirmSidebarLogout}
                   >
-                    <Settings size={18} aria-hidden="true" />
-                  </a>
-                  <LogoutForm>
-                    <LogOut size={18} aria-hidden="true" />
-                  </LogoutForm>
+                    <a
+                      className="sidebar-account-link"
+                      href="/account"
+                      aria-label="حسابي"
+                      title="حسابي"
+                    >
+                      <Settings size={18} aria-hidden="true" />
+                    </a>
+                    <LogoutForm title="تسجيل الخروج">
+                      <LogOut size={18} aria-hidden="true" />
+                    </LogoutForm>
+                  </div>
                 </>
               )}
             </div>
